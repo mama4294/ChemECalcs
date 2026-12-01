@@ -41,9 +41,27 @@ const Canvas = ({ state }: { state: State }) => {
   const tankBottomMiddle = { x: tankTopLeft.x + tankDiameter / 2, y: tankTopLeft.y + tankHeight }
 
   const totalTankHeight = (topHeadHeight + state.height.calculatedValue.value + bottomHeadHeight) * scaleFactor
-  const percentFill = state.liquidPercent / 100
+  const tankCenterX = canvasDimention.width / 2
 
-  const fillheight = totalTankHeight - totalTankHeight * percentFill
+  //Liquid animation state. The displayed level chases the input level on a damped spring (so it overshoots
+  //and bobs), and the surface sloshes with a decaying standing wave that is kicked by each level change.
+  const displayedPercentRef = useRef(state.liquidPercent)
+  const levelVelocityRef = useRef(0) //percent per second
+  const sloshRef = useRef({ amplitude: 0, phase: 0 }) //amplitude as a fraction of the tank diameter
+  const targetPercentRef = useRef(state.liquidPercent)
+  const animationFrameRef = useRef<number | null>(null)
+  const lastFrameTimeRef = useRef<number | null>(null)
+
+  //Liquid surface height (canvas y) at canvas x, including the slosh
+  const surfaceY = (x: number) => {
+    const baseY = totalTankHeight * (1 - displayedPercentRef.current / 100)
+    const { amplitude, phase } = sloshRef.current
+    if (amplitude === 0 || tankDiameter === 0) return baseY
+    const xn = Math.max(-1, Math.min(1, (x - tankCenterX) / (tankDiameter / 2))) //-1 at left wall, 1 at right wall
+    const tilt = Math.sin(phase) * xn //first sloshing mode: the surface rocks side to side
+    const ripple = 0.4 * Math.sin(1.9 * phase + 1.3) * Math.cos(Math.PI * xn) //second mode: centre rises and falls
+    return baseY + amplitude * tankDiameter * (tilt + ripple)
+  }
 
   //Find colors
   let tankOutline = containerRef.current ? window.getComputedStyle(containerRef.current).stroke : 'black'
@@ -83,9 +101,15 @@ const Canvas = ({ state }: { state: State }) => {
 
     ctx.clip(clipPath)
 
-    //draw liquid level
+    //draw liquid with its (possibly sloshing) surface
     ctx.fillStyle = `${tankFill}`
-    ctx.fillRect(0, fillheight, canvasDimention.width, canvasDimention.height)
+    ctx.beginPath()
+    ctx.moveTo(0, surfaceY(0))
+    for (let x = 4; x <= canvasDimention.width; x += 4) ctx.lineTo(x, surfaceY(x))
+    ctx.lineTo(canvasDimention.width, canvasDimention.height)
+    ctx.lineTo(0, canvasDimention.height)
+    ctx.closePath()
+    ctx.fill()
 
     //draw tank
     ctx.lineWidth = 5
@@ -202,13 +226,89 @@ const Canvas = ({ state }: { state: State }) => {
     return () => window.removeEventListener('resize', handleResize)
   })
 
+  const redraw = () => {
+    const context = canvasRef.current?.getContext('2d')
+    if (context) draw(context)
+  }
+
+  //Keep the latest draw function for the animation loop (it closes over the current tank geometry)
+  const redrawRef = useRef(redraw)
+  redrawRef.current = redraw
+
+  //Redraw for any input change; level changes are animated by the loop below
   useEffect(() => {
-    const canvas = canvasRef.current
-    const context = canvas?.getContext('2d')
-    if (context) {
-      draw(context)
-    }
+    if (animationFrameRef.current === null) redraw()
   }, [state, limitingDimension])
+
+  //Kick the liquid when the level changes
+  useEffect(() => {
+    const newPercent = state.liquidPercent
+    const change = newPercent - targetPercentRef.current
+    targetPercentRef.current = newPercent
+    if (change === 0) return
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      displayedPercentRef.current = newPercent
+      levelVelocityRef.current = 0
+      sloshRef.current = { amplitude: 0, phase: 0 }
+      redrawRef.current()
+      return
+    }
+
+    //Bigger level changes slosh harder, capped so the surface never leaves the tank
+    const MAX_AMPLITUDE = 0.07
+    const kick = Math.min(Math.abs(change) / 100, 1) * 0.12 + 0.01
+    sloshRef.current.amplitude = Math.min(sloshRef.current.amplitude + kick, MAX_AMPLITUDE)
+
+    if (animationFrameRef.current !== null) return //already animating; the new target is picked up
+
+    const SPRING_STIFFNESS = 60 //1/s²: how quickly the level chases the new value
+    const SPRING_DAMPING = 0.55 //below 1, so the level overshoots slightly and bobs
+    const SLOSH_FREQUENCY = 9 //rad/s
+    const SLOSH_DECAY_TIME = 0.7 //s
+
+    const step = (time: number) => {
+      const dt = lastFrameTimeRef.current === null ? 1 / 60 : Math.min((time - lastFrameTimeRef.current) / 1000, 0.05)
+      lastFrameTimeRef.current = time
+
+      const target = targetPercentRef.current
+      const offset = target - displayedPercentRef.current
+      const acceleration =
+        SPRING_STIFFNESS * offset - 2 * SPRING_DAMPING * Math.sqrt(SPRING_STIFFNESS) * levelVelocityRef.current
+      levelVelocityRef.current += acceleration * dt
+      displayedPercentRef.current = Math.max(
+        0,
+        Math.min(100, displayedPercentRef.current + levelVelocityRef.current * dt)
+      )
+
+      sloshRef.current.amplitude *= Math.exp(-dt / SLOSH_DECAY_TIME)
+      sloshRef.current.phase += SLOSH_FREQUENCY * dt
+
+      const settled =
+        Math.abs(offset) < 0.01 && Math.abs(levelVelocityRef.current) < 0.05 && sloshRef.current.amplitude < 0.001
+      if (settled) {
+        displayedPercentRef.current = target
+        levelVelocityRef.current = 0
+        sloshRef.current = { amplitude: 0, phase: 0 }
+        animationFrameRef.current = null
+        lastFrameTimeRef.current = null
+        redrawRef.current()
+        return
+      }
+
+      redrawRef.current()
+      animationFrameRef.current = window.requestAnimationFrame(step)
+    }
+    animationFrameRef.current = window.requestAnimationFrame(step)
+  }, [state.liquidPercent])
+
+  //Stop the animation if the page is left mid-slosh
+  useEffect(() => {
+    return () => {
+      if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current)
+    }
+  }, [])
 
   return (
     <div className="h-full w-full fill-accent stroke-base-content" ref={containerRef}>
