@@ -6,7 +6,7 @@ import { CalcCard } from '../../components/calculators/calcCard'
 import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
 import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defaultUnitContext'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 import { ShortInputType } from '../../types'
 import { InputFieldConstant, InputFieldWithUnit } from '../../components/inputs/inputField'
 import { updateCalculatedValue } from '../../logic/logic'
@@ -144,7 +144,7 @@ const TipSpeedPage: NextPage = () => {
     })
     const answerObj = {
       ...tipSpeed,
-      displayValue: { value: convertedAnswer.toLocaleString(), unit: tipSpeed.displayValue.unit }, //user specified unit
+      displayValue: { value: formatNumber(convertedAnswer), unit: tipSpeed.displayValue.unit }, //user specified unit
       calculatedValue: { value: answer, unit: 'm/s' }, //m/s
     }
     return { ...state, tipSpeed: answerObj }

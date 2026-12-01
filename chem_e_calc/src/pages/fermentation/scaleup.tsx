@@ -7,7 +7,7 @@ import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
 import { InputDropdown, InputFieldConstant, InputFieldWithUnit } from '../../components/inputs/inputField'
 import { DefaultUnitContext, DefaultUnitContextType, DefaultUnits } from '../../contexts/defaultUnitContext'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatScientific } from '../../utils/units'
 import { ShortInputType } from '../../types'
 import { updateCalculatedValue } from '../../logic/logic'
 import { Equation, VariableDefinition } from '../../components/Layout/Equation'
@@ -51,7 +51,7 @@ const Agitation: NextPage = () => {
       label: 'Vessel Diameter',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '5', unit: defaultUnits.length },
+      displayValue: { value: '0.5', unit: defaultUnits.length },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -71,7 +71,7 @@ const Agitation: NextPage = () => {
       label: 'Liquid Height',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '10', unit: defaultUnits.length },
+      displayValue: { value: '1', unit: defaultUnits.length },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -102,7 +102,7 @@ const Agitation: NextPage = () => {
       label: 'Impeller diameter',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '1', unit: defaultUnits.length },
+      displayValue: { value: '0.17', unit: defaultUnits.length },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -146,7 +146,7 @@ const Agitation: NextPage = () => {
       label: 'Vessel Diameter',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '10', unit: defaultUnits.length },
+      displayValue: { value: '2', unit: defaultUnits.length },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -166,7 +166,7 @@ const Agitation: NextPage = () => {
       label: 'Liquid Height',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '10', unit: defaultUnits.length },
+      displayValue: { value: '4', unit: defaultUnits.length },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -395,7 +395,7 @@ const Agitation: NextPage = () => {
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
-        <CalcHeader title={'Agitation Scaleup'} text={'Scaleup a vessel from small scale to large scale'} />
+        <CalcHeader title={'Agitation Scaleup'} text={'Scale up agitation from a small vessel to a large one'} />
         <CalcBody>
           <CalcCard title={'Base Vessel'}>
             <div className="mb-8 flex flex-col">
@@ -918,7 +918,7 @@ const ResultsTable = ({ state, onChangeSolveSelection, defaultUnits }: ResultsTa
           options={[
             { label: 'Constant Tip Speed', value: 'tipSpeed' },
             { label: 'Contant P/V', value: 'p/V' },
-            { label: 'Contant Reynolds Number', value: 'Re' },
+            { label: 'Constant Reynolds Number', value: 'Re' },
             { label: 'Contant Pumping Rate', value: 'pumping' },
           ]}
           focusText={'Enter scale up method'}
@@ -991,9 +991,9 @@ const ResultsTable = ({ state, onChangeSolveSelection, defaultUnits }: ResultsTa
               </td>
             </tr>
             <tr>
-              <td>Reynold&apos;s No</td>
-              <td>{answer.baseRe.toPrecision(3)}</td>
-              <td>{answer.scaledRe.toPrecision(3)}</td>
+              <td>Reynolds Number</td>
+              <td>{formatScientific(answer.baseRe)}</td>
+              <td>{formatScientific(answer.scaledRe)}</td>
             </tr>
             <tr>
               <td>Pumping Rate</td>
@@ -1024,8 +1024,8 @@ const ResultsTable = ({ state, onChangeSolveSelection, defaultUnits }: ResultsTa
             </tr>
             <tr>
               <td>P/V</td>
-              <td>{answer.basePV.toPrecision(3)} kW/m³</td>
-              <td>{answer.scaledPV.toPrecision(3)} kW/m³</td>
+              <td>{formatScientific(answer.basePV)} kW/m³</td>
+              <td>{formatScientific(answer.scaledPV)} kW/m³</td>
             </tr>
             <tr>
               <td>Bulk Velocity</td>
@@ -1045,7 +1045,7 @@ const ResultsTable = ({ state, onChangeSolveSelection, defaultUnits }: ResultsTa
 
 const ScaleUpMathodHint = () => (
   <span className="label-text-alt">
-    <div className="dropdown dropdown-end">
+    <div className="dropdown-end dropdown">
       <label tabIndex={0} className="btn btn-ghost btn-circle btn-xs text-info">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="h-4 w-4 stroke-current">
           <path
@@ -1096,7 +1096,7 @@ const EquationCard = () => {
         <p>Power Consumption</p>
         <Equation equation={`$$P = N_{p} \\rho N^{3} d_{im}^{5}$$`} />
         <p>Bulk Velocity</p>
-        <Equation equation={`$$b_{b} = 4 Q / \\pi d_{v}$$`} />
+        <Equation equation={`$$v_{b} = 4 Q / \\pi d_{v}^{2}$$`} />
 
         <p className="text-lg font-medium">Definitions</p>
         <VariableDefinition equation={`$$v_{t} = $$`} definition="Tip speed" />
@@ -1107,7 +1107,7 @@ const EquationCard = () => {
         <VariableDefinition equation={`$$N_{q} = $$`} definition="Impeller pumping number" />
         <VariableDefinition equation={`$$N_{p} = $$`} definition="Impeller power number" />
         <VariableDefinition equation={`$$v_{b} = $$`} definition="Bulk velocity" />
-        <VariableDefinition equation={`$$d_{bv} = $$`} definition="Vessel diameter" />
+        <VariableDefinition equation={`$$d_{v} = $$`} definition="Vessel diameter" />
       </>
     </CalcCard>
   )

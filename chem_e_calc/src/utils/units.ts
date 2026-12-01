@@ -28,6 +28,48 @@ export const dynamicRound = (number: number, points = 2): number => {
   return dynamicRound(number, points + 1)
 }
 
+/**
+ * Formats a calculated value for display: rounded to significant figures with thousands separators.
+ * The output stays parseable by the input handlers (they strip commas), so it is safe for fields
+ * that can switch between input and output.
+ */
+export const formatNumber = (value: number, significantFigures = 4): string => {
+  if (!Number.isFinite(value)) return '—'
+  return value.toLocaleString('en-US', { maximumSignificantDigits: significantFigures })
+}
+
+const SUPERSCRIPT_DIGITS: Record<string, string> = {
+  '-': '⁻',
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+}
+
+/**
+ * Display-only formatting: like formatNumber, but very large or small values are shown as a × 10ⁿ.
+ * Do not use for values that are parsed back into inputs.
+ */
+export const formatScientific = (value: number, significantFigures = 3): string => {
+  if (!Number.isFinite(value)) return '—'
+  const magnitude = Math.abs(value)
+  if (magnitude === 0 || (magnitude >= 1e-3 && magnitude < 1e6)) return formatNumber(value, significantFigures)
+  const [mantissa = '', exponent = ''] = value.toExponential(significantFigures - 1).split('e')
+  const cleanMantissa = mantissa.includes('.') ? mantissa.replace(/\.?0+$/, '') : mantissa
+  const superscript = exponent
+    .replace('+', '')
+    .split('')
+    .map(char => SUPERSCRIPT_DIGITS[char] ?? char)
+    .join('')
+  return `${cleanMantissa} × 10${superscript}`
+}
+
 export const addCommas = (num: number | string) => {
   if (num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')

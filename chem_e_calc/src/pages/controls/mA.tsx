@@ -1,3 +1,4 @@
+import { formatNumber } from '../../utils/units'
 import { NextPage } from 'next'
 import React, { useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -70,8 +71,8 @@ const Page: NextPage = () => {
         return {
           ...state,
           milliAmps: action.payload,
-          percent: percent.toLocaleString(),
-          transmitter: transmitter.toLocaleString(),
+          percent: formatNumber(percent),
+          transmitter: formatNumber(transmitter),
         }
       case ActionKind.CHANGE_PERCENT:
         let milliAmps = percentToMA(input)
@@ -79,8 +80,8 @@ const Page: NextPage = () => {
         return {
           ...state,
           percent: action.payload,
-          milliAmps: milliAmps.toLocaleString(),
-          transmitter: transmitter.toLocaleString(),
+          milliAmps: formatNumber(milliAmps),
+          transmitter: formatNumber(transmitter),
         }
       case ActionKind.CHANGE_TRANSMITTER:
         percent = linearInterpolation(input, numLrl, numUrl, 0, 100)
@@ -88,8 +89,8 @@ const Page: NextPage = () => {
         return {
           ...state,
           transmitter: action.payload,
-          percent: percent.toLocaleString(),
-          milliAmps: milliAmps.toLocaleString(),
+          percent: formatNumber(percent),
+          milliAmps: formatNumber(milliAmps),
         }
       case ActionKind.CHANGE_LRL:
         percent = linearInterpolation(Number(state.transmitter), input, numUrl, 0, 100)
@@ -105,8 +106,8 @@ const Page: NextPage = () => {
           ...state,
           lrl: action.payload,
           lrlError,
-          percent: percent.toLocaleString(),
-          milliAmps: milliAmps.toLocaleString(),
+          percent: formatNumber(percent),
+          milliAmps: formatNumber(milliAmps),
         }
       case ActionKind.CHANGE_URL:
         percent = linearInterpolation(Number(state.transmitter), numLrl, input, 0, 100)
@@ -121,8 +122,8 @@ const Page: NextPage = () => {
           ...state,
           url: action.payload,
           urlError,
-          percent: percent.toLocaleString(),
-          milliAmps: milliAmps.toLocaleString(),
+          percent: formatNumber(percent),
+          milliAmps: formatNumber(milliAmps),
         }
       case ActionKind.CHANGE_UNIT:
         return { ...state, unit: action.payload }

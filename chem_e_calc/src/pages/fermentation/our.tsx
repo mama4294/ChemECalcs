@@ -1,12 +1,12 @@
 import { NextPage } from 'next'
 import React, { useContext, useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
-import { CalcBody } from '../../components/calculators/calcBody'
+import { CalcBody, CalcColumns, CalcFullWidth } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
 import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
 import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defaultUnitContext'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 import { ShortInputType } from '../../types'
 import { InputFieldConstant, InputFieldWithUnit } from '../../components/inputs/inputField'
 import { updateCalculatedValue } from '../../logic/logic'
@@ -206,94 +206,102 @@ const OURPage: NextPage = () => {
         <Breadcrumbs paths={paths} />
         <CalcHeader title={'Fermentation Respiration'} text={'Calculate OUR, CER, and RQ'} />
         <CalcBody>
-          <CalcCard title={'Calculator'}>
-            <>
-              <p>
-                The global mass balance calculation requires a air flowmeter and an exit gas analyzer. The measurement
-                can be performined online and continuously trended over the course of fermentation.
-              </p>
-              <div className="mb-0 flex flex-col">
-                <InputFieldWithUnit
-                  key={flowrate.name}
-                  name={flowrate.name}
-                  label={flowrate.label}
-                  placeholder={flowrate.placeholder}
-                  selected={false}
-                  displayValue={flowrate.displayValue}
-                  error={flowrate.error}
-                  unitType={flowrate.unitType}
-                  focusText={flowrate.focusText}
-                  onChangeValue={handleChangeValue}
-                  onChangeUnit={handleChangeUnit}
-                />
-                <InputFieldWithUnit
-                  key={volume.name}
-                  name={volume.name}
-                  label={volume.label}
-                  placeholder={volume.placeholder}
-                  selected={false}
-                  displayValue={volume.displayValue}
-                  error={volume.error}
-                  unitType={volume.unitType}
-                  focusText={volume.focusText}
-                  onChangeValue={handleChangeValue}
-                  onChangeUnit={handleChangeUnit}
-                />
-                <div className="divider">Gas In</div>
-                <InputFieldConstant
-                  key={O2_in.name}
-                  name={O2_in.name}
-                  label={O2_in.label}
-                  placeholder={O2_in.placeholder}
-                  selected={false}
-                  displayValue={O2_in.displayValue}
-                  error={O2_in.error}
-                  unitType={O2_in.unitType}
-                  focusText={O2_in.focusText}
-                  onChangeValue={handleChangeValueUnitless}
-                />
-                <InputFieldConstant
-                  key={CO2_in.name}
-                  name={CO2_in.name}
-                  label={CO2_in.label}
-                  placeholder={CO2_in.placeholder}
-                  selected={false}
-                  displayValue={CO2_in.displayValue}
-                  error={CO2_in.error}
-                  unitType={CO2_in.unitType}
-                  focusText={CO2_in.focusText}
-                  onChangeValue={handleChangeValueUnitless}
-                />
-                <div className="divider">Exit Gas Analyzer</div>
-                <InputFieldConstant
-                  key={O2_out.name}
-                  name={O2_out.name}
-                  label={O2_out.label}
-                  placeholder={O2_out.placeholder}
-                  selected={false}
-                  displayValue={O2_out.displayValue}
-                  error={O2_out.error}
-                  unitType={O2_out.unitType}
-                  focusText={O2_out.focusText}
-                  onChangeValue={handleChangeValueUnitless}
-                />
-                <InputFieldConstant
-                  key={CO2_out.name}
-                  name={CO2_out.name}
-                  label={CO2_out.label}
-                  placeholder={CO2_out.placeholder}
-                  selected={false}
-                  displayValue={CO2_out.displayValue}
-                  error={CO2_out.error}
-                  unitType={CO2_out.unitType}
-                  focusText={CO2_out.focusText}
-                  onChangeValue={handleChangeValueUnitless}
-                />
-              </div>
-            </>
-          </CalcCard>
-          <AnswerCard state={state} />
-          <ExampleCard />
+          <CalcColumns
+            inputs={
+              <>
+                <CalcCard title={'Calculator'}>
+                  <>
+                    <p>
+                      The global mass balance calculation requires a air flowmeter and an exit gas analyzer. The
+                      measurement can be performined online and continuously trended over the course of fermentation.
+                    </p>
+                    <div className="mb-0 flex flex-col">
+                      <InputFieldWithUnit
+                        key={flowrate.name}
+                        name={flowrate.name}
+                        label={flowrate.label}
+                        placeholder={flowrate.placeholder}
+                        selected={false}
+                        displayValue={flowrate.displayValue}
+                        error={flowrate.error}
+                        unitType={flowrate.unitType}
+                        focusText={flowrate.focusText}
+                        onChangeValue={handleChangeValue}
+                        onChangeUnit={handleChangeUnit}
+                      />
+                      <InputFieldWithUnit
+                        key={volume.name}
+                        name={volume.name}
+                        label={volume.label}
+                        placeholder={volume.placeholder}
+                        selected={false}
+                        displayValue={volume.displayValue}
+                        error={volume.error}
+                        unitType={volume.unitType}
+                        focusText={volume.focusText}
+                        onChangeValue={handleChangeValue}
+                        onChangeUnit={handleChangeUnit}
+                      />
+                      <div className="divider">Gas In</div>
+                      <InputFieldConstant
+                        key={O2_in.name}
+                        name={O2_in.name}
+                        label={O2_in.label}
+                        placeholder={O2_in.placeholder}
+                        selected={false}
+                        displayValue={O2_in.displayValue}
+                        error={O2_in.error}
+                        unitType={O2_in.unitType}
+                        focusText={O2_in.focusText}
+                        onChangeValue={handleChangeValueUnitless}
+                      />
+                      <InputFieldConstant
+                        key={CO2_in.name}
+                        name={CO2_in.name}
+                        label={CO2_in.label}
+                        placeholder={CO2_in.placeholder}
+                        selected={false}
+                        displayValue={CO2_in.displayValue}
+                        error={CO2_in.error}
+                        unitType={CO2_in.unitType}
+                        focusText={CO2_in.focusText}
+                        onChangeValue={handleChangeValueUnitless}
+                      />
+                      <div className="divider">Exit Gas Analyzer</div>
+                      <InputFieldConstant
+                        key={O2_out.name}
+                        name={O2_out.name}
+                        label={O2_out.label}
+                        placeholder={O2_out.placeholder}
+                        selected={false}
+                        displayValue={O2_out.displayValue}
+                        error={O2_out.error}
+                        unitType={O2_out.unitType}
+                        focusText={O2_out.focusText}
+                        onChangeValue={handleChangeValueUnitless}
+                      />
+                      <InputFieldConstant
+                        key={CO2_out.name}
+                        name={CO2_out.name}
+                        label={CO2_out.label}
+                        placeholder={CO2_out.placeholder}
+                        selected={false}
+                        displayValue={CO2_out.displayValue}
+                        error={CO2_out.error}
+                        unitType={CO2_out.unitType}
+                        focusText={CO2_out.focusText}
+                        onChangeValue={handleChangeValueUnitless}
+                      />
+                    </div>
+                  </>
+                </CalcCard>
+              </>
+            }
+            results={<AnswerCard state={state} />}
+          />
+          <CalcFullWidth>
+            <ExampleCard />
+          </CalcFullWidth>
         </CalcBody>
       </PageContainer>
     </>
@@ -343,7 +351,7 @@ const AnswerCard = ({ state }: { state: State }) => {
           label="Flow In"
           placeholder="0"
           selected={true}
-          displayValue={{ value: moles_in.toLocaleString(), unit: 'mmoles/hr' }}
+          displayValue={{ value: formatNumber(moles_in), unit: 'mmoles/hr' }}
           error=""
           unitType=""
           focusText=""
@@ -354,7 +362,7 @@ const AnswerCard = ({ state }: { state: State }) => {
           label="Flow Out"
           placeholder="0"
           selected={true}
-          displayValue={{ value: moles_out.toLocaleString(), unit: 'mmoles/hr' }}
+          displayValue={{ value: formatNumber(moles_out), unit: 'mmoles/hr' }}
           error=""
           unitType=""
           focusText=""
@@ -365,7 +373,7 @@ const AnswerCard = ({ state }: { state: State }) => {
           label="Oxygen Uptake Rate"
           placeholder="0"
           selected={true}
-          displayValue={{ value: OUR.toLocaleString(), unit: 'mmoles/L/hr' }}
+          displayValue={{ value: formatNumber(OUR), unit: 'mmoles/L/hr' }}
           error=""
           unitType=""
           focusText=""
@@ -377,7 +385,7 @@ const AnswerCard = ({ state }: { state: State }) => {
           label="Carbon Dioxide Evolution Rate"
           placeholder="0"
           selected={true}
-          displayValue={{ value: CER.toLocaleString(), unit: 'mmoles/L/hr' }}
+          displayValue={{ value: formatNumber(CER), unit: 'mmoles/L/hr' }}
           error=""
           unitType=""
           focusText=""
@@ -389,7 +397,7 @@ const AnswerCard = ({ state }: { state: State }) => {
           label="Respiratory Quotient"
           placeholder="0"
           selected={true}
-          displayValue={{ value: RQ.toLocaleString(), unit: 'unitless' }}
+          displayValue={{ value: formatNumber(RQ), unit: 'unitless' }}
           error=""
           unitType=""
           focusText=""

@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
 import { CalcBody } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
@@ -126,7 +126,7 @@ const Box = () => {
     const volumeObj = {
       ...inputArray.volume,
       calculatedValue: { value: volume, unit: 'm3' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.volume.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.volume.displayValue.unit },
     }
 
     return { ...inputArray, volume: volumeObj }
@@ -141,7 +141,7 @@ const Box = () => {
     const heightObj = {
       ...inputArray.height,
       calculatedValue: { value: height, unit: 'm' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.height.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.height.displayValue.unit },
     }
 
     return { ...inputArray, height: heightObj }
@@ -157,7 +157,7 @@ const Box = () => {
     const diameterObj = {
       ...inputArray.diameter,
       calculatedValue: { value: diameter, unit: 'm' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.diameter.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.diameter.displayValue.unit },
     }
 
     return { ...inputArray, diameter: diameterObj }
@@ -179,7 +179,7 @@ const Box = () => {
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
-        <CalcHeader title={'Cone'} text={'This calculates the volume of a cone'} />
+        <CalcHeader title={'Cone'} text={'Calculate the volume of a cone'} />
         <CalcBody>
           <CalcCard title="Calculator">
             <>

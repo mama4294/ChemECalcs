@@ -11,7 +11,7 @@ import { Metadata } from '../../components/Layout/Metadata'
 import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defaultUnitContext'
 import { updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 
 //TODO add equations
 
@@ -141,7 +141,7 @@ const updatedisplayValue = (object: ShortInputType): ShortInputType => {
   })
   return {
     ...object,
-    displayValue: { value: convertedValue.toLocaleString(), unit: displayValue.unit },
+    displayValue: { value: formatNumber(convertedValue), unit: displayValue.unit },
   }
 }
 
@@ -179,7 +179,7 @@ const UnitConversion: NextPage = () => {
       label: 'Outer Diameter',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '1', unit: defaultUnits.length },
+      displayValue: { value: '1.5', unit: 'in' },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -199,7 +199,7 @@ const UnitConversion: NextPage = () => {
       label: 'Pipe Thickness',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '0.065', unit: defaultUnits.length },
+      displayValue: { value: '0.065', unit: 'in' },
       get calculatedValue() {
         return {
           value: convertUnits({

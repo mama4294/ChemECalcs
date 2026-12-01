@@ -5,7 +5,7 @@ const Footer = () => {
       <div>Matthew Malone</div>
       <div className="flex">
         <p>Copyright © {currentYear}</p>
-        <p>All right reserved</p>
+        <p>All rights reserved</p>
       </div>
     </footer>
   )

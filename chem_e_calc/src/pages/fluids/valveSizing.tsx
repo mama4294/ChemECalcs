@@ -11,7 +11,7 @@ import { Metadata } from '../../components/Layout/Metadata'
 import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defaultUnitContext'
 import { updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 
 //TODO fix calculation
 
@@ -134,7 +134,7 @@ const updatedisplayValue = (object: ShortInputType): ShortInputType => {
   })
   return {
     ...object,
-    displayValue: { value: convertedValue.toLocaleString(), unit: displayValue.unit },
+    displayValue: { value: formatNumber(convertedValue), unit: displayValue.unit },
   }
 }
 

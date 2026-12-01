@@ -1,7 +1,7 @@
 import { NextPage } from 'next'
 import React, { useContext, useReducer, useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
-import { CalcBody } from '../../components/calculators/calcBody'
+import { CalcBody, CalcColumns, CalcFullWidth } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
 import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
@@ -11,7 +11,7 @@ import { Metadata } from '../../components/Layout/Metadata'
 import { DefaultUnitContext, DefaultUnitContextType, DefaultUnits } from '../../contexts/defaultUnitContext'
 import { solveColebrook, updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 
 type State = {
   volumeFlowRate: ShortInputType
@@ -106,7 +106,7 @@ const UnitConversion: NextPage = () => {
       label: 'Pipe Outer Diameter',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '1.5', unit: defaultUnits.length },
+      displayValue: { value: '1.5', unit: 'in' },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -126,7 +126,7 @@ const UnitConversion: NextPage = () => {
       label: 'Pipe Thickness',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '0.065', unit: defaultUnits.length },
+      displayValue: { value: '0.065', unit: 'in' },
       get calculatedValue() {
         return {
           value: convertUnits({
@@ -291,85 +291,93 @@ const UnitConversion: NextPage = () => {
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
-        <CalcHeader title={'Fluid Flow'} text={'Calculate the pressure drop in a length of pipe'} />
+        <CalcHeader title={'Pressure Drop'} text={'Calculate the pressure drop in a length of pipe'} />
         <CalcBody>
-          <CalcCard title={'Fluid Properties'}>
-            <div className="mb-8 flex flex-col">
-              {fluidPropertyOptions.map(key => {
-                const { name, label, placeholder, displayValue, error, unitType, focusText } = key
-                return (
-                  <InputFieldWithUnit
-                    key={name}
-                    name={name}
-                    label={label}
-                    placeholder={placeholder}
-                    selected={false}
-                    displayValue={{ value: displayValue.value, unit: displayValue.unit }}
-                    error={error}
-                    unitType={unitType}
-                    focusText={focusText}
-                    onChangeValue={handleChangeValue}
-                    onChangeUnit={handleChangeUnit}
-                  />
-                )
-              })}
-            </div>
-          </CalcCard>
-          <CalcCard title={'Piping Properties'}>
-            <div className="mb-8 flex flex-col">
-              {pipingPropertyOptions.map(key => {
-                const { name, label, placeholder, displayValue, error, unitType, focusText } = key
-                return (
-                  <InputFieldWithUnit
-                    key={name}
-                    name={name}
-                    label={label}
-                    placeholder={placeholder}
-                    selected={false}
-                    displayValue={{ value: displayValue.value, unit: displayValue.unit }}
-                    error={error}
-                    unitType={unitType}
-                    focusText={focusText}
-                    onChangeValue={handleChangeValue}
-                    onChangeUnit={handleChangeUnit}
-                  />
-                )
-              })}
-              <InputFieldWithUnit
-                name={state.surfaceRoughness.name}
-                label={state.surfaceRoughness.label}
-                placeholder={state.surfaceRoughness.placeholder}
-                selected={false}
-                displayValue={{
-                  value: state.surfaceRoughness.displayValue.value,
-                  unit: state.surfaceRoughness.displayValue.unit,
-                }}
-                error={state.surfaceRoughness.error}
-                unitType={state.surfaceRoughness.unitType}
-                focusText={state.surfaceRoughness.focusText}
-                onChangeValue={handleChangeValue}
-                onChangeUnit={handleChangeUnit}
-                topRight={<SurfaceRoughnessHint />}
-              />
-              <InputFieldConstant
-                name={state.lossCoefficient.name}
-                label={state.lossCoefficient.label}
-                placeholder={state.lossCoefficient.placeholder}
-                selected={false}
-                displayValue={{
-                  value: state.lossCoefficient.displayValue.value,
-                  unit: state.lossCoefficient.displayValue.unit,
-                }}
-                error={state.lossCoefficient.error}
-                unitType={state.lossCoefficient.unitType}
-                focusText={state.lossCoefficient.focusText}
-                onChangeValue={handleChangeValueUnitless}
-                topRight={<LossCoefficientHint />}
-              />
-            </div>
-          </CalcCard>
-          <AnswerCard inputState={state} defaultUnits={defaultUnits} isError={isError} />
-          <EquationCard />
+          <CalcColumns
+            inputs={
+              <>
+                <CalcCard title={'Fluid Properties'}>
+                  <div className="mb-8 flex flex-col">
+                    {fluidPropertyOptions.map(key => {
+                      const { name, label, placeholder, displayValue, error, unitType, focusText } = key
+                      return (
+                        <InputFieldWithUnit
+                          key={name}
+                          name={name}
+                          label={label}
+                          placeholder={placeholder}
+                          selected={false}
+                          displayValue={{ value: displayValue.value, unit: displayValue.unit }}
+                          error={error}
+                          unitType={unitType}
+                          focusText={focusText}
+                          onChangeValue={handleChangeValue}
+                          onChangeUnit={handleChangeUnit}
+                        />
+                      )
+                    })}
+                  </div>
+                </CalcCard>
+                <CalcCard title={'Piping Properties'}>
+                  <div className="mb-8 flex flex-col">
+                    {pipingPropertyOptions.map(key => {
+                      const { name, label, placeholder, displayValue, error, unitType, focusText } = key
+                      return (
+                        <InputFieldWithUnit
+                          key={name}
+                          name={name}
+                          label={label}
+                          placeholder={placeholder}
+                          selected={false}
+                          displayValue={{ value: displayValue.value, unit: displayValue.unit }}
+                          error={error}
+                          unitType={unitType}
+                          focusText={focusText}
+                          onChangeValue={handleChangeValue}
+                          onChangeUnit={handleChangeUnit}
+                        />
+                      )
+                    })}
+                    <InputFieldWithUnit
+                      name={state.surfaceRoughness.name}
+                      label={state.surfaceRoughness.label}
+                      placeholder={state.surfaceRoughness.placeholder}
+                      selected={false}
+                      displayValue={{
+                        value: state.surfaceRoughness.displayValue.value,
+                        unit: state.surfaceRoughness.displayValue.unit,
+                      }}
+                      error={state.surfaceRoughness.error}
+                      unitType={state.surfaceRoughness.unitType}
+                      focusText={state.surfaceRoughness.focusText}
+                      onChangeValue={handleChangeValue}
+                      onChangeUnit={handleChangeUnit}
+                      topRight={<SurfaceRoughnessHint />}
+                    />
+                    <InputFieldConstant
+                      name={state.lossCoefficient.name}
+                      label={state.lossCoefficient.label}
+                      placeholder={state.lossCoefficient.placeholder}
+                      selected={false}
+                      displayValue={{
+                        value: state.lossCoefficient.displayValue.value,
+                        unit: state.lossCoefficient.displayValue.unit,
+                      }}
+                      error={state.lossCoefficient.error}
+                      unitType={state.lossCoefficient.unitType}
+                      focusText={state.lossCoefficient.focusText}
+                      onChangeValue={handleChangeValueUnitless}
+                      topRight={<LossCoefficientHint />}
+                    />
+                  </div>
+                </CalcCard>
+              </>
+            }
+            results={<AnswerCard inputState={state} defaultUnits={defaultUnits} isError={isError} />}
+          />
+          <CalcFullWidth>
+            <EquationCard />
+          </CalcFullWidth>
         </CalcBody>
       </PageContainer>
     </>
@@ -413,11 +421,13 @@ const AnswerCard = ({
       calculatedValue: { value: dP, unit: 'Pa' },
       get displayValue() {
         return {
-          value: convertUnits({
-            value: Number(this.calculatedValue.value),
-            fromUnit: this.calculatedValue.unit,
-            toUnit: answerUnits.pressureDrop,
-          }).toLocaleString(),
+          value: formatNumber(
+            convertUnits({
+              value: Number(this.calculatedValue.value),
+              fromUnit: this.calculatedValue.unit,
+              toUnit: answerUnits.pressureDrop,
+            })
+          ),
           unit: answerUnits.pressureDrop,
         }
       },
@@ -431,7 +441,7 @@ const AnswerCard = ({
       placeholder: '0',
       unitType: 'pressure',
       calculatedValue: { value: ff, unit: 'unitless' },
-      displayValue: { value: ff.toLocaleString(), unit: 'unitless' },
+      displayValue: { value: formatNumber(ff), unit: 'unitless' },
       selectiontext: 'Solve for flowrate',
       focusText: 'Enter fluid flowrate',
       error: '',
@@ -444,11 +454,13 @@ const AnswerCard = ({
       calculatedValue: { value: velocity, unit: 'm/s' },
       get displayValue() {
         return {
-          value: convertUnits({
-            value: Number(this.calculatedValue.value),
-            fromUnit: this.calculatedValue.unit,
-            toUnit: answerUnits.velocity,
-          }).toLocaleString(),
+          value: formatNumber(
+            convertUnits({
+              value: Number(this.calculatedValue.value),
+              fromUnit: this.calculatedValue.unit,
+              toUnit: answerUnits.velocity,
+            })
+          ),
           unit: answerUnits.velocity,
         }
       },
@@ -462,7 +474,7 @@ const AnswerCard = ({
       placeholder: '0',
       unitType: 'pressure',
       calculatedValue: { value: re, unit: 'unitless' },
-      displayValue: { value: re.toLocaleString(), unit: 'unitless' },
+      displayValue: { value: formatNumber(re), unit: 'unitless' },
       selectiontext: 'Solve for flowrate',
       focusText: 'Enter fluid flowrate',
       error: '',
@@ -473,7 +485,7 @@ const AnswerCard = ({
       placeholder: '0',
       unitType: 'pressure',
       calculatedValue: { value: 0, unit: 'unitless' },
-      displayValue: { value: regime.toLocaleString(), unit: 'unitless' },
+      displayValue: { value: regime, unit: 'unitless' },
       selectiontext: 'Solve for flowrate',
       focusText: 'Enter fluid flowrate',
       error: '',
@@ -823,7 +835,7 @@ export const FrictionFactorModal = ({ ffDetails, reynoldsNumber }: FrictionFacto
             ></path>
           </svg>
         </label>
-        <div tabIndex={0} className="compact card dropdown-content rounded-box min-w-[16rem] bg-base-100 shadow">
+        <div tabIndex={0} className="card dropdown-content compact rounded-box min-w-[16rem] bg-base-100 shadow">
           <div className="card-body overflow-x-auto overflow-y-auto">
             <h2 className="card-title">Details</h2>
             {reynoldsNumber < 2000 && (
@@ -888,7 +900,7 @@ const PressureDropModal = ({ dP_friction, dP_elevation, dP_fittings, dP_total, u
             ></path>
           </svg>
         </label>
-        <div tabIndex={0} className="compact card dropdown-content rounded-box bg-base-100 shadow">
+        <div tabIndex={0} className="card dropdown-content compact rounded-box bg-base-100 shadow">
           <div className="card-body overflow-x-auto">
             <h2 className="card-title">Details</h2>
             <table className="table w-full">
@@ -906,11 +918,13 @@ const PressureDropModal = ({ dP_friction, dP_elevation, dP_fittings, dP_total, u
                   <td>Elevation Losses</td>
                   <td>
                     {' '}
-                    {convertUnits({
-                      value: dP_elevation,
-                      fromUnit: 'Pa',
-                      toUnit: unit,
-                    }).toLocaleString()}
+                    {formatNumber(
+                      convertUnits({
+                        value: dP_elevation,
+                        fromUnit: 'Pa',
+                        toUnit: unit,
+                      })
+                    )}
                   </td>
                   <td>{unit}</td>
                 </tr>
@@ -919,11 +933,13 @@ const PressureDropModal = ({ dP_friction, dP_elevation, dP_fittings, dP_total, u
                   <td>Friction Losses</td>
                   <td>
                     {' '}
-                    {convertUnits({
-                      value: dP_friction,
-                      fromUnit: 'Pa',
-                      toUnit: unit,
-                    }).toLocaleString()}
+                    {formatNumber(
+                      convertUnits({
+                        value: dP_friction,
+                        fromUnit: 'Pa',
+                        toUnit: unit,
+                      })
+                    )}
                   </td>
                   <td>{unit}</td>
                 </tr>
@@ -931,11 +947,13 @@ const PressureDropModal = ({ dP_friction, dP_elevation, dP_fittings, dP_total, u
                 <tr>
                   <td>Fittings Losses</td>
                   <td>
-                    {convertUnits({
-                      value: dP_fittings,
-                      fromUnit: 'Pa',
-                      toUnit: unit,
-                    }).toLocaleString()}
+                    {formatNumber(
+                      convertUnits({
+                        value: dP_fittings,
+                        fromUnit: 'Pa',
+                        toUnit: unit,
+                      })
+                    )}
                   </td>
                   <td>{unit}</td>
                 </tr>
@@ -943,11 +961,13 @@ const PressureDropModal = ({ dP_friction, dP_elevation, dP_fittings, dP_total, u
                 <tr>
                   <td>Total</td>
                   <td>
-                    {convertUnits({
-                      value: dP_total,
-                      fromUnit: 'Pa',
-                      toUnit: unit,
-                    }).toLocaleString()}
+                    {formatNumber(
+                      convertUnits({
+                        value: dP_total,
+                        fromUnit: 'Pa',
+                        toUnit: unit,
+                      })
+                    )}
                   </td>
                   <td>{unit}</td>
                 </tr>
@@ -973,7 +993,7 @@ export const FlowRegimeHint = () => (
           ></path>
         </svg>
       </label>
-      <div tabIndex={0} className="compact card dropdown-content rounded-box min-w-[16rem] bg-base-100 shadow">
+      <div tabIndex={0} className="card dropdown-content compact rounded-box min-w-[16rem] bg-base-100 shadow">
         <div className="card-body overflow-x-auto">
           <h2 className="card-title">Details</h2>
           <p>Flow regime is determined by the Reynolds number</p>
@@ -1001,7 +1021,7 @@ const LossCoefficientHint = () => (
           ></path>
         </svg>
       </label>
-      <div tabIndex={0} className="compact card dropdown-content rounded-box min-w-[16rem] bg-base-100 shadow">
+      <div tabIndex={0} className="card dropdown-content compact rounded-box min-w-[16rem] bg-base-100 shadow">
         <div className="card-body overflow-x-auto">
           <h2 className="card-title">Loss Coefficient (ΣK)</h2>
           <div className="ml-2">
@@ -1034,7 +1054,7 @@ export const SurfaceRoughnessHint = () => (
           ></path>
         </svg>
       </label>
-      <div tabIndex={0} className="compact card dropdown-content rounded-box min-w-[16rem] bg-base-100 shadow">
+      <div tabIndex={0} className="card dropdown-content compact rounded-box min-w-[16rem] bg-base-100 shadow">
         <div className="card-body overflow-x-auto">
           <h2 className="card-title">Surface Finish</h2>
           <p className="mb-2">

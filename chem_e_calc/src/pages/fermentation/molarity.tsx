@@ -8,7 +8,7 @@ import { CalcHeader } from '../../components/calculators/header'
 import { Equation, VariableDefinition } from '../../components/Layout/Equation'
 import { InputFieldDynamic } from '../../components/inputs/inputField'
 import { Metadata } from '../../components/Layout/Metadata'
-import { convertUnits, unitOptions } from '../../utils/units'
+import { convertUnits, unitOptions, formatNumber } from '../../utils/units'
 
 //TODO add equations
 
@@ -158,7 +158,7 @@ const UnitConversion: NextPage = () => {
     switch (solveSelection) {
       case 'molarity':
         let num = (inputMass * inputConcentration) / inputMolarMass / inputVolume //mol/L
-        let str = num.toLocaleString()
+        let str = formatNumber(num)
         return { ...newState, molarity: { ...newState.molarity, value: str } }
 
       case 'mass':
@@ -167,7 +167,7 @@ const UnitConversion: NextPage = () => {
           fromUnit: 'g',
           toUnit: newState.mass.unit,
         })
-        str = num.toLocaleString()
+        str = formatNumber(num)
         return { ...newState, mass: { ...newState.mass, value: str } }
 
       case 'volume':
@@ -176,7 +176,7 @@ const UnitConversion: NextPage = () => {
           fromUnit: 'l',
           toUnit: newState.volume.unit,
         })
-        str = num.toLocaleString()
+        str = formatNumber(num)
         return { ...newState, volume: { ...newState.volume, value: str } }
 
       default:

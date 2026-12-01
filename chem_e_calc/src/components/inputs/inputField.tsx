@@ -1,5 +1,12 @@
 import { unitOptions, UnitOptions, UnitOption } from '../../utils/units'
 
+//Calculated (read-only) fields are styled as results so the answer stands out from the inputs
+const RESULT_INPUT_STYLE =
+  'disabled:cursor-text disabled:border-primary/50 disabled:bg-primary/10 disabled:text-lg disabled:font-semibold disabled:text-base-content disabled:opacity-100'
+
+//Dimensionless values are shown without a unit label
+const displayUnit = (unit: string) => (unit === 'unitless' ? '' : unit)
+
 type InputFieldProps = {
   name: string
   label: string
@@ -47,10 +54,10 @@ export const InputFieldWithUnit = ({
           id={label}
           disabled={selected}
           onChange={onChangeValue}
-          className="disabled:border-1 input input-bordered block w-full pr-16 disabled:cursor-text "
+          className={`input input-bordered block w-full pr-16 ${RESULT_INPUT_STYLE}`}
           placeholder={selected ? 'N/A' : placeholder}
         />
-        <div className="h-{46} absolute inset-y-0 right-0 flex items-center">
+        <div className="absolute inset-y-0 right-0 flex items-center">
           <label htmlFor="unit" className="sr-only">
             Unit
           </label>
@@ -128,10 +135,10 @@ export const InputFieldConstant = ({
           id={label}
           disabled={selected}
           onChange={onChangeValue}
-          className="disabled:border-1 input input-bordered block h-full w-full pr-16 disabled:cursor-text "
+          className={`input input-bordered block h-full w-full pr-16 ${RESULT_INPUT_STYLE}`}
           placeholder={selected ? 'N/A' : placeholder}
         />
-        <div className="h-{46} absolute inset-y-0 right-0 mr-4 flex items-center">{unit}</div>
+        <div className="absolute inset-y-0 right-0 mr-4 flex items-center">{displayUnit(unit)}</div>
       </div>
       <label className="label hidden py-0 peer-focus-within:block">
         <span className={`label-text-alt ${error ? 'text-error' : ' text-base-content'}`}>
@@ -329,14 +336,14 @@ export const InputFieldDynamic = ({
           id={label}
           disabled={disabled}
           onChange={onChangeValue}
-          className="disabled:border-1 input input-bordered block w-full pr-16 disabled:cursor-text "
+          className={`input input-bordered block w-full pr-16 ${RESULT_INPUT_STYLE}`}
           placeholder={disabled ? 'N/A' : placeholder}
         />
-        <div className="h-{46} absolute inset-y-0 right-0 flex items-center">
+        <div className="absolute inset-y-0 right-0 flex items-center">
           <label htmlFor="unit" className="sr-only">
             Unit
           </label>
-          {!unitOptions && <div className="h-{46} absolute inset-y-0 right-0 mr-4 flex items-center">{unit}</div>}
+          {!unitOptions && <div className="absolute inset-y-0 right-0 mr-4 flex items-center">{displayUnit(unit)}</div>}
           {unitOptions && (
             <select
               id="unit"

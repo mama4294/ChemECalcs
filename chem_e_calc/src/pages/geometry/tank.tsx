@@ -1,7 +1,7 @@
 import { NextPage } from 'next'
 import { useContext, useReducer, useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
-import { CalcBody } from '../../components/calculators/calcBody'
+import { CalcBody, CalcColumns } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
 import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
@@ -291,125 +291,133 @@ const Tank: NextPage = () => {
           text={'Calculate the volume of a tank with flat, conical, ellipsoidal, hemispherical, or torispherical heads'}
         />
         <CalcBody>
-          <CalcCard title={'Calculator'}>
-            <>
-              <div className="mb-0 flex flex-col">
-                <InputDropdown
-                  name="head"
-                  label={orientation === 'vertical' ? 'Top Head Type' : 'Left Side Type'}
-                  selected={false}
-                  error=""
-                  focusText="Select orientation"
-                  value={state.head}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    dispatch({
-                      type: ActionKind.CHANGE_DROPDOWN,
-                      payload: { name: e.target.name, value: e.target.value },
-                    })
-                  }
-                  options={headTypes}
-                />
-                {head === 'cone' && (
-                  <InputFieldConstant
-                    name={topConeAngle.name}
-                    label={topConeAngle.label}
-                    placeholder={topConeAngle.placeholder}
-                    selected={false}
-                    unitType={topConeAngle.unitType}
-                    displayValue={topConeAngle.displayValue}
-                    error={topConeAngle.error}
-                    focusText={topConeAngle.focusText}
-                    onChangeValue={(e: React.ChangeEvent<HTMLInputElement>) => {
-                      dispatch({
-                        type: ActionKind.CHANGE_CONE_ANGLE,
-                        payload: { name: e.target.name, value: e.target.value },
-                      })
-                    }}
-                  />
-                )}
+          <CalcColumns
+            inputs={
+              <CalcCard title={'Calculator'}>
+                <>
+                  <div className="mb-0 flex flex-col">
+                    <InputDropdown
+                      name="head"
+                      label={orientation === 'vertical' ? 'Top Head Type' : 'Left Side Type'}
+                      selected={false}
+                      error=""
+                      focusText="Select orientation"
+                      value={state.head}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        dispatch({
+                          type: ActionKind.CHANGE_DROPDOWN,
+                          payload: { name: e.target.name, value: e.target.value },
+                        })
+                      }
+                      options={headTypes}
+                    />
+                    {head === 'cone' && (
+                      <InputFieldConstant
+                        name={topConeAngle.name}
+                        label={topConeAngle.label}
+                        placeholder={topConeAngle.placeholder}
+                        selected={false}
+                        unitType={topConeAngle.unitType}
+                        displayValue={topConeAngle.displayValue}
+                        error={topConeAngle.error}
+                        focusText={topConeAngle.focusText}
+                        onChangeValue={(e: React.ChangeEvent<HTMLInputElement>) => {
+                          dispatch({
+                            type: ActionKind.CHANGE_CONE_ANGLE,
+                            payload: { name: e.target.name, value: e.target.value },
+                          })
+                        }}
+                      />
+                    )}
 
-                <InputFieldWithUnit
-                  key={diameter.name}
-                  name={diameter.name}
-                  label={diameter.label}
-                  placeholder={diameter.placeholder}
-                  selected={false}
-                  displayValue={diameter.displayValue}
-                  error={diameter.error}
-                  unitType={diameter.unitType}
-                  focusText={diameter.focusText}
-                  onChangeValue={handleChangeValue}
-                  onChangeUnit={handleChangeUnit}
+                    <InputFieldWithUnit
+                      key={diameter.name}
+                      name={diameter.name}
+                      label={diameter.label}
+                      placeholder={diameter.placeholder}
+                      selected={false}
+                      displayValue={diameter.displayValue}
+                      error={diameter.error}
+                      unitType={diameter.unitType}
+                      focusText={diameter.focusText}
+                      onChangeValue={handleChangeValue}
+                      onChangeUnit={handleChangeUnit}
+                    />
+                    <InputFieldWithUnit
+                      key={height.name}
+                      name={height.name}
+                      label={orientation === 'vertical' ? height.label : 'Body Length'}
+                      placeholder={height.placeholder}
+                      selected={false}
+                      displayValue={height.displayValue}
+                      error={height.error}
+                      unitType={height.unitType}
+                      focusText={height.focusText}
+                      onChangeValue={handleChangeValue}
+                      onChangeUnit={handleChangeUnit}
+                    />
+                    <InputDropdown
+                      name="bottom"
+                      label={orientation === 'vertical' ? 'Bottom Head Type' : 'Right Side Type'}
+                      selected={false}
+                      error=""
+                      focusText="Select orientation"
+                      value={state.bottom}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        dispatch({
+                          type: ActionKind.CHANGE_DROPDOWN,
+                          payload: { name: e.target.name, value: e.target.value },
+                        })
+                      }
+                      options={headTypes}
+                    />
+                    {bottom === 'cone' && (
+                      <InputFieldConstant
+                        name={bottomConeAngle.name}
+                        label={bottomConeAngle.label}
+                        placeholder={bottomConeAngle.placeholder}
+                        selected={false}
+                        unitType={bottomConeAngle.unitType}
+                        displayValue={bottomConeAngle.displayValue}
+                        error={bottomConeAngle.error}
+                        focusText={bottomConeAngle.focusText}
+                        onChangeValue={(e: React.ChangeEvent<HTMLInputElement>) => {
+                          dispatch({
+                            type: ActionKind.CHANGE_CONE_ANGLE,
+                            payload: { name: e.target.name, value: e.target.value },
+                          })
+                        }}
+                      />
+                    )}
+                    <InputSlider
+                      name="liquidHeight"
+                      label="Liquid Height"
+                      error=""
+                      value={liquidPercent}
+                      onChange={handleChangeLiquidHeight}
+                      max={100}
+                      min={0}
+                      unit="%"
+                    />
+                  </div>
+                </>
+              </CalcCard>
+            }
+            results={
+              <>
+                <ResultsCard
+                  resultsState={resultsState}
+                  handleChangeResultsState={handleChangeResultsState}
+                  liquidVolumeValue={liquidVolumeValue}
+                  totalVolumeValue={totalVolumeValue}
+                  totalHeightValue={totalHeight}
+                  liquidHeightValue={liquidHeight}
                 />
-                <InputFieldWithUnit
-                  key={height.name}
-                  name={height.name}
-                  label={orientation === 'vertical' ? height.label : 'Body Length'}
-                  placeholder={height.placeholder}
-                  selected={false}
-                  displayValue={height.displayValue}
-                  error={height.error}
-                  unitType={height.unitType}
-                  focusText={height.focusText}
-                  onChangeValue={handleChangeValue}
-                  onChangeUnit={handleChangeUnit}
-                />
-                <InputDropdown
-                  name="bottom"
-                  label={orientation === 'vertical' ? 'Bottom Head Type' : 'Right Side Type'}
-                  selected={false}
-                  error=""
-                  focusText="Select orientation"
-                  value={state.bottom}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    dispatch({
-                      type: ActionKind.CHANGE_DROPDOWN,
-                      payload: { name: e.target.name, value: e.target.value },
-                    })
-                  }
-                  options={headTypes}
-                />
-                {bottom === 'cone' && (
-                  <InputFieldConstant
-                    name={bottomConeAngle.name}
-                    label={bottomConeAngle.label}
-                    placeholder={bottomConeAngle.placeholder}
-                    selected={false}
-                    unitType={bottomConeAngle.unitType}
-                    displayValue={bottomConeAngle.displayValue}
-                    error={bottomConeAngle.error}
-                    focusText={bottomConeAngle.focusText}
-                    onChangeValue={(e: React.ChangeEvent<HTMLInputElement>) => {
-                      dispatch({
-                        type: ActionKind.CHANGE_CONE_ANGLE,
-                        payload: { name: e.target.name, value: e.target.value },
-                      })
-                    }}
-                  />
-                )}
-                <InputSlider
-                  name="liquidHeight"
-                  label="Liquid Height"
-                  error=""
-                  value={liquidPercent}
-                  onChange={handleChangeLiquidHeight}
-                  max={100}
-                  min={0}
-                  unit="%"
-                />
-              </div>
-            </>
-          </CalcCard>
-          <CalcCard title={'Tank'}>
-            <Canvas state={state} />
-          </CalcCard>
-          <ResultsCard
-            resultsState={resultsState}
-            handleChangeResultsState={handleChangeResultsState}
-            liquidVolumeValue={liquidVolumeValue}
-            totalVolumeValue={totalVolumeValue}
-            totalHeightValue={totalHeight}
-            liquidHeightValue={liquidHeight}
+                <CalcCard title={'Tank'}>
+                  <Canvas state={state} />
+                </CalcCard>
+              </>
+            }
           />
         </CalcBody>
       </PageContainer>

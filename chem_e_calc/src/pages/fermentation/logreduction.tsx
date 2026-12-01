@@ -1,3 +1,4 @@
+import { formatNumber } from '../../utils/units'
 import { NextPage } from 'next'
 import React, { useContext, useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -106,19 +107,19 @@ const TipSpeedPage: NextPage = () => {
     }): State => {
       const initialObject = {
         ...initial,
-        displayValue: { value: Ci.toLocaleString(), unit: 'CFU' },
+        displayValue: { value: formatNumber(Ci), unit: 'CFU' },
         calculatedValue: { value: Ci, unit: 'CFU' },
       }
 
       const finalObject = {
         ...final,
-        displayValue: { value: Cf.toLocaleString(), unit: 'CFU' },
+        displayValue: { value: formatNumber(Cf), unit: 'CFU' },
         calculatedValue: { value: Cf, unit: 'CFU' },
       }
 
       const lrObject = {
         ...logReduction,
-        displayValue: { value: LR.toLocaleString(), unit: '' },
+        displayValue: { value: formatNumber(LR), unit: '' },
         calculatedValue: { value: LR, unit: '' },
       }
 
@@ -219,7 +220,10 @@ const TipSpeedPage: NextPage = () => {
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
-        <CalcHeader title={'Log Reduction'} text={'Calculate the impact of a disinfectant technique'} />
+        <CalcHeader
+          title={'Log Reduction'}
+          text={'Calculate the log reduction of a disinfection or sterilization step'}
+        />
         <CalcBody>
           <CalcCard title={'Calculator'}>
             <>

@@ -7,7 +7,7 @@ import { CalcBody } from '../components/calculators/calcBody'
 import { CalcCard } from '../components/calculators/calcCard'
 import { PageContainer } from '../components/calculators/container'
 import { CalcHeader } from '../components/calculators/header'
-import { convertUnits, UnitOption, UnitOptions, unitOptions, UnitTypes, unitTypes } from '../utils/units'
+import { convertUnits, UnitOption, UnitOptions, unitOptions, UnitTypes, unitTypes, formatNumber } from '../utils/units'
 import { updateCalculatedValue } from '../logic/logic'
 import { ShortInputType } from '../types'
 import { InputFieldWithUnit } from '../components/inputs/inputField'
@@ -74,7 +74,7 @@ const UnitConversion: NextPage = () => {
       output: {
         ...output,
         calculatedValue: { value: answerValue, unit: output.displayValue.unit },
-        displayValue: { value: answerValue.toLocaleString(), unit: output.displayValue.unit },
+        displayValue: { value: formatNumber(answerValue, 6), unit: output.displayValue.unit },
       },
     }
   }

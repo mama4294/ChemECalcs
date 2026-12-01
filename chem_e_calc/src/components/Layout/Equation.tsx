@@ -27,10 +27,14 @@ type VariableDefinition = {
 }
 
 export const VariableDefinition = ({ equation, definition }: VariableDefinition) => {
+  //Definitions are written as `$$x = $$`; the symbol column replaces the "=" so drop it
+  const symbol = equation.replace(/\s*=\s*\$\$$/, () => '$$')
   return (
-    <div className="badge badge-outline badge-lg mr-2 mb-2">
-      <InlineEquation equation={equation} />
-      <span className="ml-2">{definition}</span>
+    <div className="flex items-baseline gap-4 border-b border-base-content/10 py-1.5 last:border-b-0">
+      <div className="w-16 shrink-0 text-right [&_.katex-display]:m-0">
+        <Latex>{symbol}</Latex>
+      </div>
+      <span className="text-sm leading-snug">{definition}</span>
     </div>
   )
 }

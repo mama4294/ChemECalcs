@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
 import { CalcBody } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
@@ -150,7 +150,7 @@ const Pyramid = () => {
     const volumeObj = {
       ...inputArray.volume,
       calculatedValue: { value: volume, unit: 'm3' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.volume.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.volume.displayValue.unit },
     }
 
     return { ...inputArray, volume: volumeObj }
@@ -166,7 +166,7 @@ const Pyramid = () => {
     const heightObj = {
       ...inputArray.height,
       calculatedValue: { value: height, unit: 'm' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.height.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.height.displayValue.unit },
     }
 
     return { ...inputArray, height: heightObj }
@@ -182,7 +182,7 @@ const Pyramid = () => {
     const widthObj = {
       ...inputArray.width,
       calculatedValue: { value: width, unit: 'm' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.width.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.width.displayValue.unit },
     }
 
     return { ...inputArray, width: widthObj }
@@ -198,7 +198,7 @@ const Pyramid = () => {
     const lengthObj = {
       ...inputArray.length,
       calculatedValue: { value: length, unit: 'm' },
-      displayValue: { value: displayValue.toLocaleString(), unit: inputArray.length.displayValue.unit },
+      displayValue: { value: formatNumber(displayValue), unit: inputArray.length.displayValue.unit },
     }
 
     return { ...inputArray, length: lengthObj }
@@ -220,7 +220,7 @@ const Pyramid = () => {
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
-        <CalcHeader title={'Pyramid'} text={'This calculates the volume of a pyramid'} />
+        <CalcHeader title={'Pyramid'} text={'Calculate the volume of a pyramid'} />
         <CalcBody>
           <CalcCard title="Calculator">
             <>
