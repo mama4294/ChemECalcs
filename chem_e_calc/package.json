@@ -10,6 +10,7 @@
     "format": "prettier --ignore-path .gitignore --write \"**/*.+(js|ts|json|tsx|jsx)\""
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
     "@react-three/drei": "^9.80.9",
     "@react-three/fiber": "^8.13.7",
     "@types/react-latex": "^2.0.0",

@@ -1,10 +1,85 @@
 import type { NextPage } from 'next'
-import { GridCard } from '../components/Layout/GridCard'
-import { Metadata } from '../components/Layout/Metadata'
-import { LogoIcon } from '../components/Layout/LogoIcon'
-import { LogoText } from '../components/Layout/LogoText'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { Metadata } from '../components/Layout/Metadata'
+import { PlantDiagram } from '../components/Home/PlantDiagram'
+
+type CalculatorLink = { name: string; href: string; description: string }
+
+//Basic solids share one entry: each name links to its own calculator
+const shapes = [
+  { name: 'cylinder', href: '/geometry/cylinder' },
+  { name: 'cone', href: '/geometry/cone' },
+  { name: 'sphere', href: '/geometry/sphere' },
+  { name: 'hemisphere', href: '/geometry/hemisphere' },
+  { name: 'box', href: '/geometry/box' },
+  { name: 'pyramid', href: '/geometry/pyramid' },
+]
+
+const calculatorIndex: { heading: string; calculators: CalculatorLink[] }[] = [
+  {
+    heading: 'Fluid flow',
+    calculators: [
+      {
+        name: 'Pressure drop',
+        href: '/fluids/pressuredrop',
+        description: 'Friction, fittings and elevation along a pipe',
+      },
+      { name: 'Reynolds number', href: '/fluids/reynoldsnumber', description: 'Flow regime in a pipe' },
+      { name: 'Friction factor', href: '/fluids/frictionfactor', description: 'Darcy and Fanning, by Colebrook–White' },
+      { name: 'Fluid velocity', href: '/fluids/fluidflow', description: 'Velocity, flow rate or pipe size' },
+      { name: 'Valve sizing', href: '/fluids/valveSizing', description: 'Cv or Kv for liquid service' },
+    ],
+  },
+  {
+    heading: 'Vessels and geometry',
+    calculators: [
+      { name: 'Tank volume', href: '/geometry/tank', description: 'Vertical tanks with dished, conical or flat heads' },
+    ],
+  },
+  {
+    heading: 'Fermentation',
+    calculators: [
+      { name: 'Agitation scale-up', href: '/fermentation/scaleup', description: 'Tip speed, P/V, Re or pumping rate' },
+      {
+        name: 'Impeller tip speed',
+        href: '/fermentation/tipspeed',
+        description: 'From shaft speed and impeller diameter',
+      },
+      { name: 'Respiration', href: '/fermentation/our', description: 'OUR, CER and RQ from off-gas analysis' },
+      { name: 'Biokinetics', href: '/fermentation/biokinetics', description: 'Monod growth and fed-batch feeding' },
+      {
+        name: 'Log reduction',
+        href: '/fermentation/logreduction',
+        description: 'Kill of a sterilization or disinfection step',
+      },
+      { name: 'Molarity', href: '/fermentation/molarity', description: 'Molarity, mass or volume of a solution' },
+    ],
+  },
+  {
+    heading: 'Controls and general',
+    calculators: [
+      { name: '4–20 mA scaling', href: '/controls/mA', description: 'Signal, percent and process value' },
+      { name: 'Unit conversion', href: '/conversion', description: 'Including air flow and valve coefficients' },
+      { name: 'Linear interpolation', href: '/linearinterpolation', description: 'Between two points in a table' },
+    ],
+  },
+]
+
+const otherTools = [
+  {
+    name: 'Bioprocess Designer',
+    href: 'https://bioprocess.chemecalculations.com',
+    description: 'Design and plan bioprocesses',
+  },
+  {
+    name: 'Batch Scheduling Tool',
+    href: 'https://batchscheduler.netlify.app',
+    description: 'Model complex batch processes',
+  },
+]
+
+const linkStyle =
+  'font-medium underline-offset-4 hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline focus-visible:outline-none'
 
 const Home: NextPage = () => {
   return (
@@ -15,71 +90,80 @@ const Home: NextPage = () => {
         keywords="chemical, engineering, home, calculator, unit, conversion, geometry, fluid, dynamics, tank, volume, agitation, scaleup, efficiency, accuracy, process, engineers"
       />
 
-      <div className="flex max-w-full flex-grow flex-col items-center justify-center bg-gradient-to-t from-transparent to-neutral p-4">
-        <div className="relative w-full max-w-3xl">
-          <div className="flex justify-center fill-neutral-content">
-            <LogoIcon height={150} width={150} />
-            <LogoText height={150} width={275} />
-            <div className="absolute -z-20 flex h-[150px] w-[480px] max-w-full rounded-full bg-gradient-to-br from-sky-900 to-[#0141ff] opacity-40 blur-2xl"></div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16">
+        <section className="pt-10 md:pt-14">
+          <h1 className="font-drawing text-4xl font-semibold leading-tight md:text-5xl">
+            Chemical engineering calculators
+          </h1>
+          <p className="mt-3 max-w-xl text-base opacity-80">
+            For process and plant engineers. Pick a piece of equipment on the drawing, or find a calculator in the index
+            below.
+          </p>
+          <div className="-mx-4 mt-8 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+            <PlantDiagram />
           </div>
-          <div className="flex justify-center text-neutral-content">
-            <h2 className="mb-8 text-xl font-medium">Online calculators for chemical, process, and plant engineers.</h2>
+          <p className="mt-1 text-xs opacity-60 md:hidden">Scroll sideways to see the whole drawing.</p>
+        </section>
+
+        <section aria-labelledby="index-heading" className="mt-12">
+          <h2 id="index-heading" className="sr-only">
+            All calculators
+          </h2>
+          <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {calculatorIndex.map(({ heading, calculators }) => (
+              <div key={heading} className="border-t-2 border-base-content/80 pt-3">
+                <h3 className="font-drawing text-2xl font-semibold">{heading}</h3>
+                <ul className="mt-3 space-y-3">
+                  {calculators.map(({ name, href, description }) => (
+                    <li key={href}>
+                      <Link href={href}>
+                        <a className={linkStyle}>{name}</a>
+                      </Link>
+                      <p className="text-sm leading-snug opacity-70">{description}</p>
+                    </li>
+                  ))}
+                  {heading === 'Vessels and geometry' && (
+                    <li>
+                      <span className="font-medium">Shapes</span>
+                      <p className="text-sm leading-snug opacity-70">
+                        Volume or dimensions of a{' '}
+                        {shapes.map(({ name, href }, index) => (
+                          <span key={href}>
+                            <Link href={href}>
+                              <a className="underline decoration-base-content/30 underline-offset-2 hover:text-primary hover:decoration-primary focus-visible:text-primary focus-visible:outline-none">
+                                {name}
+                              </a>
+                            </Link>
+                            {index < shapes.length - 2 ? ', ' : index === shapes.length - 2 ? ' or ' : ''}
+                          </span>
+                        ))}
+                      </p>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            ))}
           </div>
-          <div className="my-3 grid gap-9 md:grid-cols-3 ">
-            <GridCard name="Units" description="Convert between units" link="/conversion" />
-            <GridCard name="Geometry" description="Volume of a cylinder, cone, box, etc" link="/geometry" />
-            <GridCard name="Fluids" description="Pressure drop, Reynolds number, etc" link="/fluids" />
-            <GridCard name="Tanks" description="Tank volume visualization" link="/geometry/tank" />
-            <GridCard name="Controls" description="Controls and instrumentation" link="/controls" />
-            <GridCard name="Fermentation" description="Fermenters and bioreactors" link="/fermentation" />
-          </div>
-          <div className="mt-9 grid gap-9 md:grid-cols-2">
-            <ToolBanner
-              title="Bioprocess Designer"
-              description="Design and plan bioprocesses"
-              href="https://bioprocess.chemecalculations.com"
-            />
-            <ToolBanner
-              title="Batch Scheduling Tool"
-              description="Model complex batch processes"
-              href="https://batchscheduler.netlify.app"
-            />
-          </div>
-        </div>
+        </section>
+
+        <section aria-labelledby="other-tools-heading" className="mt-14 border-t border-base-content/20 pt-6">
+          <h2 id="other-tools-heading" className="font-drawing text-2xl font-semibold">
+            More tools
+          </h2>
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {otherTools.map(({ name, href, description }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noreferrer" className={linkStyle}>
+                  {name}
+                </a>
+                <p className="text-sm leading-snug opacity-70">{description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   )
 }
 
 export default Home
-
-type ToolBannerProps = {
-  title: string
-  description: string
-  href: string
-}
-
-const ToolBanner = ({ title, description, href }: ToolBannerProps) => {
-  return (
-    <Link href={href}>
-      <motion.div
-        className="group relative grid h-full cursor-pointer"
-        layout
-        initial={{ scale: 0.8 }}
-        whileInView={{ scale: 1 }}
-        whileHover={{ scale: 1.02 }}
-        transition={{ type: 'spring', duration: 0.5, bounce: 0.3, delay: 0 }}
-        viewport={{ once: true }}
-      >
-        <div className="absolute -inset-0.5 rounded-xl bg-secondary opacity-0 blur transition-opacity duration-300 group-hover:opacity-60"></div>
-        <div className="relative flex items-center space-x-4 rounded-xl border border-neutral-content/10 bg-neutral px-6 py-2 text-neutral-content transition-colors duration-300 group-hover:border-secondary/60">
-          <span className="badge badge-primary">New</span>
-          <div>
-            <h3 className="font-semibold tracking-tight">{title}</h3>
-            <span className="text-sm opacity-75">{description}</span>
-          </div>
-        </div>
-      </motion.div>
-    </Link>
-  )
-}

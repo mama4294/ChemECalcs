@@ -67,6 +67,10 @@ module.exports = {
   },
   theme: {
     extend: {
+      fontFamily: {
+        //Condensed lettering for the process diagram and home page headings
+        drawing: ['"Barlow Condensed"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
       animation: {
         blob: 'blob 6s infinite',
       },
