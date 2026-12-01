@@ -30,16 +30,16 @@ export const GridCard = ({ name, children, description, link, span, animated = t
   return (
     <Link href={link}>
       <motion.div
-        className={`group relative grid cursor-pointer hover:scale-105 ${spanClass}`} //motion-safe:hover:scale-105
+        className={`group relative grid cursor-pointer ${spanClass}`} //motion-safe:hover:scale-105
         layout
         initial={{ scale: animated ? 0.8 : 1 }}
         whileInView={{ scale: 1 }}
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.02 }}
         transition={{ type: 'spring', duration: 0.5, bounce: 0.3, delay: 0 }}
         viewport={{ once: true }}
       >
-        <div className="absolute -inset-0.5 rounded-xl bg-secondary opacity-75 blur duration-500 group-hover:-inset-1 group-hover:opacity-100"></div>
-        <div className="relative rounded-xl bg-neutral p-6 text-left text-neutral-content">
+        <div className="absolute -inset-0.5 rounded-xl bg-secondary opacity-0 blur transition-opacity duration-300 group-hover:opacity-60"></div>
+        <div className="relative h-full rounded-xl border border-neutral-content/10 bg-neutral p-6 text-left text-neutral-content transition-colors duration-300 group-hover:border-secondary/60">
           <h3 className="mb-1 flex items-center text-2xl font-semibold tracking-tight">{name}</h3>
           <p className="text-xs opacity-75">{description}</p>
           {children && <div className="flex justify-center">{children}</div>}

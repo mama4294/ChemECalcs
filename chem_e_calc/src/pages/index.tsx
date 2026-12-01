@@ -46,16 +46,16 @@ const BatchSchedulerBanner = () => {
   return (
     <Link href="https://batchscheduler.netlify.app">
       <motion.div
-        className="group relative mt-9 grid cursor-pointer hover:scale-105"
+        className="group relative mt-9 grid cursor-pointer"
         layout
         initial={{ scale: 0.8 }}
         whileInView={{ scale: 1 }}
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.02 }}
         transition={{ type: 'spring', duration: 0.5, bounce: 0.3, delay: 0 }}
         viewport={{ once: true }}
       >
-        <div className="absolute -inset-0.5 rounded-xl bg-secondary opacity-75 blur duration-500 group-hover:-inset-1 group-hover:opacity-100"></div>
-        <div className="relative flex items-center space-x-4 rounded-xl bg-neutral px-6 py-2 text-neutral-content">
+        <div className="absolute -inset-0.5 rounded-xl bg-secondary opacity-0 blur transition-opacity duration-300 group-hover:opacity-60"></div>
+        <div className="relative flex items-center space-x-4 rounded-xl border border-neutral-content/10 bg-neutral px-6 py-2 text-neutral-content transition-colors duration-300 group-hover:border-secondary/60">
           <span className="badge badge-primary">New</span>
           <div className="">
             <h3 className=" font-semibold tracking-tight"> Batch Scheduling Tool </h3>

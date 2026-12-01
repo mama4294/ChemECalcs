@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { useContext, useEffect } from 'react'
 import { convertUnits, formatNumber } from '../../utils/units'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -224,6 +226,7 @@ const Box = () => {
               </ShapeContainer>
             </div>
           </CalcCard>
+          <CalcNotes {...CALC_NOTES.cone} />
         </CalcBody>
       </PageContainer>
     </>

@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
 import React, { useContext, useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -231,6 +233,7 @@ const TipSpeedPage: NextPage = () => {
             </>
           </CalcCard>
           <EquationCard />
+          <CalcNotes {...CALC_NOTES.tipSpeed} />
         </CalcBody>
       </PageContainer>
     </>

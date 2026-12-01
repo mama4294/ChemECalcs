@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
 import { useContext, useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -650,6 +652,7 @@ const Agitation: NextPage = () => {
             }
           />
           <EquationCard />
+          <CalcNotes {...CALC_NOTES.scaleUp} />
         </CalcBody>
       </PageContainer>
     </>

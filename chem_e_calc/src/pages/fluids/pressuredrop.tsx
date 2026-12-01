@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
 import React, { useContext, useReducer, useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -378,6 +380,7 @@ const UnitConversion: NextPage = () => {
           <CalcFullWidth>
             <EquationCard />
           </CalcFullWidth>
+          <CalcNotes {...CALC_NOTES.pressureDrop} />
         </CalcBody>
       </PageContainer>
     </>

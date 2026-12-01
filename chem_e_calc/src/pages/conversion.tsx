@@ -1,3 +1,5 @@
+import { CalcNotes } from '../components/calculators/calcNotes'
+import { CALC_NOTES } from '../constants/calcNotes'
 import type { NextPage } from 'next'
 import { useReducer } from 'react'
 // import Select from 'react-select'
@@ -213,6 +215,7 @@ const UnitConversion: NextPage = () => {
               </div>
             </>
           </CalcCard>
+          <CalcNotes {...CALC_NOTES.conversion} />
         </CalcBody>
       </PageContainer>
     </>

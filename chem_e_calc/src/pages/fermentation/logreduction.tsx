@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { formatNumber } from '../../utils/units'
 import { NextPage } from 'next'
 import React, { useContext, useReducer } from 'react'
@@ -280,6 +282,7 @@ const TipSpeedPage: NextPage = () => {
             </>
           </CalcCard>
           <EquationCard />
+          <CalcNotes {...CALC_NOTES.logReduction} />
         </CalcBody>
       </PageContainer>
     </>

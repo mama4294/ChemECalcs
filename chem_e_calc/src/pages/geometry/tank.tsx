@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
 import { useContext, useReducer, useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -419,6 +421,7 @@ const Tank: NextPage = () => {
               </>
             }
           />
+          <CalcNotes {...CALC_NOTES.tank} />
         </CalcBody>
       </PageContainer>
     </>

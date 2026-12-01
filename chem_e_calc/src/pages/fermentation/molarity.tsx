@@ -1,3 +1,5 @@
+import { CalcNotes } from '../../components/calculators/calcNotes'
+import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
 import React, { useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
@@ -263,6 +265,7 @@ const UnitConversion: NextPage = () => {
             </>
           </CalcCard>
           <EquationCard />
+          <CalcNotes {...CALC_NOTES.molarity} />
         </CalcBody>
       </PageContainer>
     </>

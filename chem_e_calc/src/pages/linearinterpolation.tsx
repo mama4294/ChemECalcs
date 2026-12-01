@@ -1,3 +1,5 @@
+import { CalcNotes } from '../components/calculators/calcNotes'
+import { CALC_NOTES } from '../constants/calcNotes'
 import { NextPage } from 'next'
 import React, { useReducer } from 'react'
 import { Breadcrumbs } from '../components/calculators/breadcrumbs'
@@ -240,6 +242,7 @@ const Page: NextPage = () => {
             </div>
           </CalcCard>
           <EquationCard />
+          <CalcNotes {...CALC_NOTES.linearInterpolation} />
         </CalcBody>
       </PageContainer>
     </>
