@@ -371,7 +371,7 @@ const Canvas = ({ state, volumeTicks = [], onLevelChange }: CanvasProps) => {
   }, [])
 
   return (
-    <div className="h-full w-full fill-accent stroke-base-content" ref={containerRef}>
+    <div className="h-full w-full fill-secondary stroke-base-content" ref={containerRef}>
       <canvas
         ref={canvasRef}
         width={canvasDimention.width}
