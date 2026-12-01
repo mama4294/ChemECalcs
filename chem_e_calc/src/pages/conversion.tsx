@@ -162,7 +162,7 @@ const UnitConversion: NextPage = () => {
         <CalcBody>
           <CalcCard title={'Calculator'}>
             <>
-              <div className="form-control mb-2 w-full">
+              <div className="form-control mb-2 w-full" data-field="category" data-share-first>
                 <label className="label">
                   <span className="label-text">Category</span>
                 </label>

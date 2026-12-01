@@ -1,7 +1,7 @@
 import { CalcNotes } from '../../components/calculators/calcNotes'
 import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
-import { useContext, useReducer, useState } from 'react'
+import { useContext, useEffect, useReducer, useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
 import { CalcBody, CalcColumns } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
@@ -11,8 +11,9 @@ import { InputDropdown, InputFieldConstant, InputFieldWithUnit, InputSlider } fr
 import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defaultUnitContext'
 import { updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
-import { convertUnits } from '../../utils/units'
+import { convertUnits, formatNumber } from '../../utils/units'
 import Canvas from '../../icons/tankCanvas'
+import { CSVLink } from 'react-csv'
 import {
   calculateASMEVolumebyHeight,
   heightOfTriangle,
@@ -279,6 +280,60 @@ const Tank: NextPage = () => {
 
   const { head, bottom, orientation, diameter, height, liquidPercent, topConeAngle, bottomConeAngle } = state
 
+  const volumeAtHeight = (level: number) =>
+    tankVolumeByLevel({ state, liquidHeight: level, bottomDishHeight, topDishHeight, totalHeight })
+
+  //Volume scale on the tank wall: evenly spaced volumes at a round step, placed at the level that holds them
+  const volumeUnit = defaultUnits.volume
+  const totalVolumeInUnit = convertUnits({ value: totalVolumeValue, fromUnit: 'm3', toUnit: volumeUnit })
+  const volumeTicks = (() => {
+    if (!(totalVolumeInUnit > 0) || !(totalHeight > 0)) return []
+    const rough = totalVolumeInUnit / 6 //aim for about five marks
+    const magnitude = 10 ** Math.floor(Math.log10(rough))
+    const step = ([1, 2, 5, 10].find(multiple => multiple * magnitude >= rough) ?? 10) * magnitude
+    const ticks = []
+    for (let volume = step; volume < totalVolumeInUnit * 0.999; volume += step) {
+      const volumeM3 = convertUnits({ value: volume, fromUnit: volumeUnit, toUnit: 'm3' })
+      let low = 0
+      let high = totalHeight
+      for (let i = 0; i < 40; i++) {
+        const mid = (low + high) / 2
+        if (volumeAtHeight(mid) < volumeM3) low = mid
+        else high = mid
+      }
+      ticks.push({ percent: (low / totalHeight) * 100, label: `${formatNumber(volume, 3)} ${volumeUnit}` })
+    }
+    return ticks
+  })()
+
+  //Strapping (dip) table: volume at every 1% of total height
+  const lengthUnit = defaultUnits.length
+  const strappingTable =
+    totalHeight > 0
+      ? Array.from({ length: 101 }, (_, percent) => {
+          const level = (totalHeight * percent) / 100
+          return {
+            percent,
+            level: Number(convertUnits({ value: level, fromUnit: 'm', toUnit: lengthUnit }).toPrecision(5)), //plain numbers for spreadsheets
+            volume: Number(
+              convertUnits({ value: volumeAtHeight(level), fromUnit: 'm3', toUnit: volumeUnit }).toPrecision(5)
+            ),
+          }
+        })
+      : []
+  const strappingHeaders = [
+    { label: 'Level (%)', key: 'percent' },
+    { label: `Level (${lengthUnit})`, key: 'level' },
+    { label: `Volume (${volumeUnit})`, key: 'volume' },
+  ]
+
+  //The CSV link builds a browser-only blob URL, so render it after mount to avoid a hydration mismatch
+  const [hasMounted, setHasMounted] = useState(false)
+  useEffect(() => setHasMounted(true), [])
+
+  const handleDragLevel = (percent: number) =>
+    dispatch({ type: ActionKind.CHANGE_LIQUID_HEIGHT, payload: { value: Math.round(percent) } })
+
   return (
     <>
       <Metadata
@@ -416,7 +471,21 @@ const Tank: NextPage = () => {
                   liquidHeightValue={liquidHeight}
                 />
                 <CalcCard title={'Tank'}>
-                  <Canvas state={state} />
+                  <>
+                    <Canvas state={state} volumeTicks={volumeTicks} onLevelChange={handleDragLevel} />
+                    <div className="mt-3 flex justify-end">
+                      {hasMounted && strappingTable.length > 0 && (
+                        <CSVLink
+                          className="btn btn-outline btn-sm"
+                          data={strappingTable}
+                          headers={strappingHeaders}
+                          filename="tank-strapping-table.csv"
+                        >
+                          Download strapping table
+                        </CSVLink>
+                      )}
+                    </div>
+                  </>
                 </CalcCard>
               </>
             }

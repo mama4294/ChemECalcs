@@ -14,6 +14,7 @@ import { DefaultUnitContext, DefaultUnitContextType, DefaultUnits } from '../../
 import { solveColebrook, updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
 import { convertUnits, formatNumber } from '../../utils/units'
+import { PipeFlow } from '../../components/visuals/PipeFlow'
 
 type State = {
   volumeFlowRate: ShortInputType
@@ -283,6 +284,7 @@ const UnitConversion: NextPage = () => {
   ]
 
   const isError = hasError(state)
+  const flow = isError ? null : calculateAnswer(state)
 
   return (
     <>
@@ -377,6 +379,13 @@ const UnitConversion: NextPage = () => {
             }
             results={<AnswerCard inputState={state} defaultUnits={defaultUnits} isError={isError} />}
           />
+          {flow && (
+            <CalcFullWidth>
+              <CalcCard title="Flow in the pipe">
+                <PipeFlow reynoldsNumber={flow.re} velocity={flow.velocity} />
+              </CalcCard>
+            </CalcFullWidth>
+          )}
           <CalcFullWidth>
             <EquationCard />
           </CalcFullWidth>

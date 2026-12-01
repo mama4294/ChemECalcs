@@ -14,6 +14,7 @@ import { ShortInputType } from '../../types'
 import { updateCalculatedValue } from '../../logic/logic'
 import { Equation, VariableDefinition } from '../../components/Layout/Equation'
 import { Metadata } from '../../components/Layout/Metadata'
+import { AgitatedVessels } from '../../components/visuals/AgitatedVessels'
 
 type State = {
   solveSelection: string
@@ -920,14 +921,34 @@ const ResultsTable = ({ state, onChangeSolveSelection, defaultUnits }: ResultsTa
           value={solveSelection}
           options={[
             { label: 'Constant Tip Speed', value: 'tipSpeed' },
-            { label: 'Contant P/V', value: 'p/V' },
+            { label: 'Constant P/V', value: 'p/V' },
             { label: 'Constant Reynolds Number', value: 'Re' },
-            { label: 'Contant Pumping Rate', value: 'pumping' },
+            { label: 'Constant Pumping Rate', value: 'pumping' },
           ]}
           focusText={'Enter scale up method'}
           onChange={onChangeSolveSelection}
           topRight={<ScaleUpMathodHint />}
         />
+        <div className="mt-4">
+          <AgitatedVessels
+            base={{
+              label: 'Base',
+              diameter: baseDiameter.calculatedValue.value,
+              liquidHeight: baseHeight.calculatedValue.value,
+              impellerDiameter: baseImpellerDiameter.calculatedValue.value,
+              shaftSpeed: answer.baseShaftSpeed,
+              tipSpeed: answer.baseTipSpeed,
+            }}
+            scaled={{
+              label: 'Scaled up',
+              diameter: scaledDiameter.calculatedValue.value,
+              liquidHeight: scaledHeight.calculatedValue.value,
+              impellerDiameter: answer.scaledImpellerDiameter,
+              shaftSpeed: answer.scaledShaftSpeed,
+              tipSpeed: answer.scaledTipSpeed,
+            }}
+          />
+        </div>
         <table className="table-compact mt-6 table w-full">
           <thead>
             <tr>

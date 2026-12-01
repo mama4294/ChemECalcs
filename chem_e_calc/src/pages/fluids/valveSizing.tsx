@@ -14,6 +14,7 @@ import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defau
 import { updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
 import { convertUnits, formatNumber } from '../../utils/units'
+import { ValveOpening } from '../../components/visuals/ValveOpening'
 
 //TODO fix calculation
 
@@ -361,6 +362,13 @@ const UnitConversion: NextPage = () => {
                   }
                 })}
               </div>
+              <ValveOpening
+                requiredCv={convertUnits({
+                  value: state.flowCoefficient.calculatedValue.value,
+                  fromUnit: state.flowCoefficient.calculatedValue.unit,
+                  toUnit: 'Cv',
+                })}
+              />
             </>
           </CalcCard>
           <EquationCard />

@@ -25,3 +25,21 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Log reduction dishes: killed colonies fade, dish by dish */
+.colony-dies {
+  opacity: 0.12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .colony-dies {
+    animation: colony-dies 0.6s ease-in both;
+  }
+}
+@keyframes colony-dies {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.12;
+  }
+}

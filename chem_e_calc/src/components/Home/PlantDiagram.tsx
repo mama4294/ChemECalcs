@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 
 /**
  * Home page hero: a small process flow diagram drawn with P&ID conventions.
@@ -65,17 +66,127 @@ const Bubble = ({ cx, cy, text }: { cx: number; cy: number; text: string }) => (
   </g>
 )
 
-//Liquid level line with the drafting ▽ symbol
-const Level = ({ x1, x2, y, markerX }: { x1: number; x2: number; y: number; markerX: number }) => (
+//Rounded so server and browser render identical SVG (avoids hydration mismatches)
+const round = (value: number) => Math.round(value * 100) / 100
+
+/**
+ * Seconds since the drawing came into view. Runs only while the drawing is on screen, and stays at 0
+ * (a still frame) when the user prefers reduced motion.
+ */
+const useDiagramClock = (target: React.RefObject<SVGSVGElement>) => {
+  const [time, setTime] = useState(0)
+
+  useEffect(() => {
+    const element = target.current
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame: number | null = null
+    let last: number | null = null
+    const step = (now: number) => {
+      const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05)
+      last = now
+      setTime(previous => previous + dt)
+      frame = window.requestAnimationFrame(step)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && frame === null) {
+        last = null
+        frame = window.requestAnimationFrame(step)
+      } else if (!entry?.isIntersecting && frame !== null) {
+        window.cancelAnimationFrame(frame)
+        frame = null
+      }
+    })
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      if (frame !== null) window.cancelAnimationFrame(frame)
+    }
+  }, [target])
+
+  return time
+}
+
+type LiquidProps = {
+  id: string
+  vesselOutline: string //closed path of the vessel interior, used to clip the liquid
+  left: number
+  right: number
+  restLevel: number //surface height at rest (SVG y)
+  markerX: number
+  surfaceAt: (xn: number) => number //surface offset in px at normalised position -1 (left wall) to 1 (right wall)
+}
+
+//Liquid filling a vessel up to a moving surface, with the drafting ▽ level mark riding on it
+const Liquid = ({ id, vesselOutline, left, right, restLevel, markerX, surfaceAt }: LiquidProps) => {
+  const centre = (left + right) / 2
+  const halfWidth = (right - left) / 2
+  const yAt = (x: number) => round(restLevel + surfaceAt((x - centre) / halfWidth))
+  const points = Array.from({ length: 25 }, (_, i) => left + ((right - left) * i) / 24)
+  const surface = points.map((x, i) => `${i === 0 ? 'M' : 'L'}${round(x)} ${yAt(x)}`).join(' ')
+  const markerY = yAt(markerX)
+  return (
+    <g>
+      <defs>
+        <clipPath id={id}>
+          <path d={vesselOutline} />
+        </clipPath>
+      </defs>
+      <path
+        d={`${surface} L${right} 300 L${left} 300 Z`}
+        clipPath={`url(#${id})`}
+        className="fill-primary/30"
+        stroke="none"
+      />
+      <path d={surface} clipPath={`url(#${id})`} strokeWidth={1.25} />
+      <path
+        d={`M${markerX - 6} ${round(markerY - 9)} H${markerX + 6} L${markerX} ${round(markerY - 1)} Z`}
+        fill="currentColor"
+        stroke="none"
+      />
+    </g>
+  )
+}
+
+//Side view of a turbine impeller: blades sweep across the shaft as it turns; blades behind the shaft are dimmed
+const Impeller = ({ y, radius, angle }: { y: number; radius: number; angle: number }) => (
   <g>
-    <path d={`M${x1} ${y} H${x2}`} strokeDasharray="6 5" strokeWidth={1.25} />
-    <path d={`M${markerX - 6} ${y - 9} H${markerX + 6} L${markerX} ${y - 1} Z`} fill="currentColor" stroke="none" />
+    <path d={`M${700 - radius + 2} ${y} H${700 + radius - 2}`} />
+    {Array.from({ length: 4 }, (_, i) => {
+      const theta = angle + (i * Math.PI) / 2
+      const width = Math.max(2, 8 * Math.abs(Math.sin(theta)))
+      return (
+        <rect
+          key={i}
+          x={round(700 + Math.cos(theta) * radius - width / 2)}
+          y={y - 6}
+          width={round(width)}
+          height={12}
+          fill="currentColor"
+          stroke="none"
+          opacity={Math.sin(theta) < 0 ? 0.45 : 1}
+        />
+      )
+    })}
   </g>
 )
 
 export const PlantDiagram = () => {
+  const svgRef = useRef<SVGSVGElement>(null)
+  const time = useDiagramClock(svgRef)
+
+  //Feed tank: a gentle slosh that ebbs and flows
+  const tankSwell = 4 * (0.6 + 0.4 * Math.sin(time * 0.45))
+  const tankSurface = (xn: number) =>
+    tankSwell * (Math.sin(time * 2.2) * xn + 0.35 * Math.sin(time * 4.1 + 1) * Math.cos(Math.PI * xn))
+
+  //Bioreactor: the agitator keeps the surface choppy
+  const reactorSurface = (xn: number) =>
+    2.5 * Math.sin(time * 3.6) * xn + 1.4 * Math.sin(xn * 5 * Math.PI - time * 7) + 1.2 * Math.cos(Math.PI * xn)
+  const impellerAngle = time * 2 * Math.PI * 1.1 //about 1 revolution per second
+
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 1000 350"
       className="h-auto w-full min-w-[720px]"
       role="group"
@@ -106,7 +217,15 @@ export const PlantDiagram = () => {
       <EquipmentLink href="/geometry/tank" label="Tank volume" focusBox={{ x: 44, y: 70, width: 132, height: 280 }}>
         <path d="M60 110 A50 22 0 0 1 160 110 M60 110 V240 M160 110 V240 M60 240 A50 22 0 0 0 160 240" />
         <path d="M72 256 V292 M148 256 V292" />
-        <Level x1={66} x2={154} y={164} markerX={130} />
+        <Liquid
+          id="tank-liquid"
+          vesselOutline="M60 110 A50 22 0 0 1 160 110 V240 A50 22 0 0 1 60 240 Z"
+          left={60}
+          right={160}
+          restLevel={164}
+          markerX={130}
+          surfaceAt={tankSurface}
+        />
         <Caption x={110} y={322} name="Tank volume" tag="TK-101" />
       </EquipmentLink>
 
@@ -157,13 +276,18 @@ export const PlantDiagram = () => {
         >
           M
         </text>
+        <Liquid
+          id="reactor-liquid"
+          vesselOutline="M640 110 A60 24 0 0 1 760 110 V250 A60 24 0 0 1 640 250 Z"
+          left={640}
+          right={760}
+          restLevel={132}
+          markerX={742}
+          surfaceAt={reactorSurface}
+        />
         <path d="M700 62 V222" />
-        <path d="M682 170 H718 M680 222 H720" />
-        <rect x={676} y={164} width={8} height={12} fill="currentColor" />
-        <rect x={716} y={164} width={8} height={12} fill="currentColor" />
-        <rect x={674} y={216} width={8} height={12} fill="currentColor" />
-        <rect x={718} y={216} width={8} height={12} fill="currentColor" />
-        <Level x1={646} x2={754} y={132} markerX={742} />
+        <Impeller y={170} radius={20} angle={impellerAngle} />
+        <Impeller y={222} radius={22} angle={impellerAngle + 0.4} />
         <Caption x={700} y={326} name="Agitation scale-up" tag="R-201" />
       </EquipmentLink>
 

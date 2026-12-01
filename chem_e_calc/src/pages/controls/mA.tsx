@@ -12,6 +12,7 @@ import { Equation, VariableDefinition } from '../../components/Layout/Equation'
 import { InputFieldConstant, InputSlider } from '../../components/inputs/inputField'
 import { Metadata } from '../../components/Layout/Metadata'
 import { linearInterpolation } from '../../logic/logic'
+import { LoopMeter } from '../../components/visuals/LoopMeter'
 
 type State = {
   milliAmps: string
@@ -183,6 +184,12 @@ const Page: NextPage = () => {
         <CalcBody>
           <CalcCard title={'Calculator'}>
             <div className="mb-8 flex flex-col">
+              <div className="mb-4">
+                <LoopMeter
+                  milliAmps={Number(state.milliAmps)}
+                  onChange={value => dispatch({ type: ActionKind.CHANGE_MA, payload: String(value) })}
+                />
+              </div>
               <InputSlider
                 name="milliAmps"
                 label="Milliamps"

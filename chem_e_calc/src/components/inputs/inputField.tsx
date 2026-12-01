@@ -1,4 +1,5 @@
 import { unitOptions, UnitOptions, UnitOption } from '../../utils/units'
+import { CopyButton, useCountUp } from './resultHelpers'
 
 //Calculated (read-only) fields are styled as results so the answer stands out from the inputs
 const RESULT_INPUT_STYLE =
@@ -6,6 +7,29 @@ const RESULT_INPUT_STYLE =
 
 //Dimensionless values are shown without a unit label
 const displayUnit = (unit: string) => (unit === 'unitless' ? '' : unit)
+
+//Label row: field label on the left; hint and (for results) a copy button on the right
+const FieldLabel = ({
+  htmlFor,
+  label,
+  topRight,
+  copyText,
+}: {
+  htmlFor: string
+  label: string
+  topRight?: React.ReactNode
+  copyText?: string
+}) => (
+  <label htmlFor={htmlFor} className="label">
+    {label}
+    {(topRight || copyText) && (
+      <span className="flex items-center gap-1">
+        {copyText && <CopyButton text={copyText} label={label} />}
+        {topRight}
+      </span>
+    )}
+  </label>
+)
 
 type InputFieldProps = {
   name: string
@@ -38,19 +62,23 @@ export const InputFieldWithUnit = ({
   topRight,
 }: InputFieldProps) => {
   const { value, unit } = displayValue
+  const shownValue = useCountUp(value, selected)
+  const unitLabel = unitOptions[unitType as keyof UnitOptions]?.find(option => option.value === unit)?.label ?? unit
   return (
-    <div className="mb-2">
-      <label htmlFor={label} className="label ">
-        {label}
-        {topRight}
-      </label>
+    <div className="mb-2" data-field={name}>
+      <FieldLabel
+        htmlFor={label}
+        label={label}
+        topRight={topRight}
+        copyText={selected ? `${value} ${unitLabel}` : undefined}
+      />
       <div
         className={`peer input relative h-full w-full px-0 ${error ? 'input-error text-error' : ' text-base-content'}`}
       >
         <input
           type="text"
           name={name}
-          value={value}
+          value={shownValue}
           id={label}
           disabled={selected}
           onChange={onChangeValue}
@@ -121,17 +149,20 @@ export const InputFieldConstant = ({
   topRight,
 }: InputFieldUnitlessProps) => {
   const { value, unit } = displayValue
+  const shownValue = useCountUp(value, selected)
   return (
-    <div className="mb-2">
-      <label htmlFor={label} className="label ">
-        {label}
-        {topRight}
-      </label>
+    <div className="mb-2" data-field={name}>
+      <FieldLabel
+        htmlFor={label}
+        label={label}
+        topRight={topRight}
+        copyText={selected ? `${value} ${displayUnit(unit)}`.trim() : undefined}
+      />
       <div className={`peer input relative w-full px-0 ${error ? 'input-error text-error' : ' text-base-content'}`}>
         <input
           type="text"
           name={name}
-          value={value}
+          value={shownValue}
           id={label}
           disabled={selected}
           onChange={onChangeValue}
@@ -183,7 +214,7 @@ export const InputDropdown = ({
   topRight,
 }: InputDropdownProps) => {
   return (
-    <div className="mb-2">
+    <div className="mb-2" data-field={name} data-share-first>
       <label htmlFor={label} className="label ">
         {label}
         {topRight}
@@ -248,7 +279,7 @@ export const InputSlider = ({
   step,
 }: InputSliderProps) => {
   return (
-    <div className="mb-2">
+    <div className="mb-2" data-field={name}>
       <label htmlFor={label} className="label ">
         {label}
         {topRight}
@@ -320,19 +351,22 @@ export const InputFieldDynamic = ({
   onChangeUnit,
   topRight,
 }: InputFieldDynamicProps) => {
+  const shownValue = useCountUp(value, disabled)
   return (
-    <div className="mb-2">
-      <label htmlFor={label} className="label ">
-        {label}
-        {topRight}
-      </label>
+    <div className="mb-2" data-field={name}>
+      <FieldLabel
+        htmlFor={label}
+        label={label}
+        topRight={topRight}
+        copyText={disabled ? `${value} ${displayUnit(unit)}`.trim() : undefined}
+      />
       <div
         className={`peer input relative h-full w-full px-0 ${error ? 'input-error text-error' : ' text-base-content'}`}
       >
         <input
           type="text"
           name={name}
-          value={value}
+          value={shownValue}
           id={label}
           disabled={disabled}
           onChange={onChangeValue}

@@ -9,6 +9,7 @@ import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
 import { DefaultUnitContext, DefaultUnitContextType } from '../../contexts/defaultUnitContext'
 import { convertUnits, formatNumber } from '../../utils/units'
+import { AeratedReactor } from '../../components/visuals/AeratedReactor'
 import { ShortInputType } from '../../types'
 import { InputFieldConstant, InputFieldWithUnit } from '../../components/inputs/inputField'
 import { updateCalculatedValue } from '../../logic/logic'
@@ -301,6 +302,15 @@ const OURPage: NextPage = () => {
             }
             results={<AnswerCard state={state} />}
           />
+          <CalcFullWidth>
+            <CalcCard title="Bioreactor">
+              <AeratedReactor
+                vvm={state.flowrate.calculatedValue.value / 60 / state.volume.calculatedValue.value}
+                oxygenOut={state.O2_out.calculatedValue.value}
+                carbonDioxideOut={state.CO2_out.calculatedValue.value}
+              />
+            </CalcCard>
+          </CalcFullWidth>
           <CalcFullWidth>
             <ExampleCard />
           </CalcFullWidth>

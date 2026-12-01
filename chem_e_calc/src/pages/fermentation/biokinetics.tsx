@@ -1,7 +1,7 @@
 import { CalcNotes } from '../../components/calculators/calcNotes'
 import { CALC_NOTES } from '../../constants/calcNotes'
 import { NextPage } from 'next'
-import React, { useContext, useReducer, useState } from 'react'
+import React, { useContext, useEffect, useReducer, useState } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
 import { CalcBody } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
@@ -18,6 +18,9 @@ import { Chart, LinearScale, Point } from 'chart.js/auto'
 import { Equation, VariableDefinition } from '../../components/Layout/Equation'
 import { calculate, createChart, createChartOptions, timepointsToArray } from '../../logic/biokinetics'
 import { CSVLink } from 'react-csv'
+import { RunScrubber } from '../../components/visuals/RunScrubber'
+import { useThemeColors } from '../../components/visuals/useThemeColors'
+import type { ChartOptions } from 'chart.js'
 Chart.register(LinearScale)
 
 //TODO: Fix chart tooltip with userData
@@ -484,7 +487,35 @@ const AnswerCard = ({ state }: { state: State }) => {
   const [userTimepoints, setTimepoints] = useState(initalUserData)
   const userData = timepointsToArray(userTimepoints)
   const chart = createChart(data, userData, isFeeding)
-  const chartOptions = createChartOptions(details)
+  const baseChartOptions = createChartOptions(details)
+
+  //Time marker that follows the run scrubber
+  const [scrubTime, setScrubTime] = useState(0)
+  const themeColors = useThemeColors()
+  const chartOptions = {
+    ...baseChartOptions,
+    animation: false,
+    plugins: {
+      ...baseChartOptions.plugins,
+      annotation: {
+        annotations: {
+          ...(baseChartOptions.plugins?.annotation?.annotations as Record<string, unknown>),
+          scrub: {
+            type: 'line',
+            xMin: scrubTime,
+            xMax: scrubTime,
+            borderColor: themeColors.primary,
+            borderWidth: 2,
+          },
+        },
+      },
+    },
+  } as ChartOptions<'scatter'>
+  //The CSV link builds a browser-only blob URL, so render it after mount to avoid a hydration mismatch
+  const [hasMounted, setHasMounted] = useState(false)
+  useEffect(() => setHasMounted(true), [])
+  const seriesByLabel = (label: string) =>
+    (chart.datasets.find(dataset => dataset.label === label)?.data as Point[] | undefined) ?? []
   const [units, setUnits] = useState({
     batchDuration: 'h',
     feedDuration: 'h',
@@ -599,31 +630,40 @@ const AnswerCard = ({ state }: { state: State }) => {
     <CalcCard title="Model">
       <>
         <Scatter options={chartOptions} data={chart} />
+        <RunScrubber
+          cells={seriesByLabel('Dry Cells')}
+          substrate={seriesByLabel('Substrate')}
+          volume={isFeeding ? seriesByLabel('Volume') : undefined}
+          time={scrubTime}
+          onTimeChange={setScrubTime}
+        />
         <div className="mb-2 flex justify-end gap-2">
-          <div className="tooltip" data-tip="Download">
-            <CSVLink
-              className="btn btn-outline btn-sm"
-              data={isFeeding ? fedDataToArray() : dataToArray()}
-              headers={isFeeding ? fedCSVHeaders : standardCSVHeaders}
-              target="_blank"
-            >
-              {' '}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.5"
-                stroke="currentColor"
-                className="h-4 w-4"
+          {hasMounted && (
+            <div className="tooltip" data-tip="Download">
+              <CSVLink
+                className="btn btn-outline btn-sm"
+                data={isFeeding ? fedDataToArray() : dataToArray()}
+                headers={isFeeding ? fedCSVHeaders : standardCSVHeaders}
+                target="_blank"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                />
-              </svg>
-            </CSVLink>
-          </div>
+                {' '}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.5"
+                  stroke="currentColor"
+                  className="h-4 w-4"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
+                  />
+                </svg>
+              </CSVLink>
+            </div>
+          )}
           {/* Add data modal Button*/}
           <div className="tooltip" data-tip="Add data">
             <label htmlFor="add_data_modal" className="btn btn-outline btn-sm">

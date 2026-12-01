@@ -15,6 +15,7 @@ import { solveColebrook, updateCalculatedValue } from '../../logic/logic'
 import { ShortInputType } from '../../types'
 import { convertUnits, formatNumber } from '../../utils/units'
 import { FlowRegimeHint, FrictionFactorModal, SurfaceRoughnessHint } from './pressuredrop'
+import { MoodyChart } from '../../components/visuals/MoodyChart'
 
 type State = {
   volumeFlowRate: ShortInputType
@@ -217,6 +218,8 @@ const FrictionFactorPage: NextPage = () => {
   const pipingPropertyOptions: ShortInputType[] = [state.outerDiameter, state.thickness]
 
   const isError = hasError(state)
+  const moody = isError ? null : calculateAnswer(state)
+  const pipeInnerDiameter = state.outerDiameter.calculatedValue.value - 2 * state.thickness.calculatedValue.value
 
   return (
     <>
@@ -296,6 +299,18 @@ const FrictionFactorPage: NextPage = () => {
             }
             results={<AnswerCard inputState={state} defaultUnits={defaultUnits} isError={isError} />}
           />
+          {moody && (
+            <CalcFullWidth>
+              <CalcCard title="Moody chart">
+                <MoodyChart
+                  reynoldsNumber={moody.re}
+                  relativeRoughness={state.surfaceRoughness.calculatedValue.value / pipeInnerDiameter}
+                  frictionFactor={moody.ff}
+                  iterations={moody.ffDetails}
+                />
+              </CalcCard>
+            </CalcFullWidth>
+          )}
           <CalcFullWidth>
             <EquationCard />
           </CalcFullWidth>

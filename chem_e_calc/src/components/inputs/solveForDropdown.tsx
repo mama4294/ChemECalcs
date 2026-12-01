@@ -6,7 +6,7 @@ type SolveForDropdown = {
 
 export const SolveForDropdown = ({ selection, options, onChange }: SolveForDropdown) => {
   return (
-    <div className="form-control mb-2 w-full">
+    <div className="form-control mb-2 w-full" data-field="solveFor" data-share-first>
       <label className="label">
         <span className="label-text">Solve for</span>
       </label>

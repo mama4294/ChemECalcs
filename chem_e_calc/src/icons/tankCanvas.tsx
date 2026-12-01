@@ -2,7 +2,15 @@ import React, { useRef, useEffect } from 'react'
 import { calculateHeadHeight, State } from '../pages/geometry/tank'
 import { tankHeadParameters } from '../constants/ASME'
 
-const Canvas = ({ state }: { state: State }) => {
+type VolumeTick = { percent: number; label: string }
+
+type CanvasProps = {
+  state: State
+  volumeTicks?: VolumeTick[] //volume scale marks on the tank wall
+  onLevelChange?: (percent: number) => void //called while the liquid surface is dragged
+}
+
+const Canvas = ({ state, volumeTicks = [], onLevelChange }: CanvasProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -134,6 +142,56 @@ const Canvas = ({ state }: { state: State }) => {
     }) //top head
     ctx.stroke()
     ctx.restore()
+
+    //Volume scale: tick marks on the right wall, labelled outside the tank when there is room
+    const rightWall = tankTopLeft.x + tankDiameter
+    const labelsOutside = canvasDimention.width - rightWall > 70
+    ctx.save()
+    ctx.strokeStyle = tankOutline
+    ctx.fillStyle = tankOutline
+    ctx.globalAlpha = 0.75
+    ctx.lineWidth = 1.5
+    ctx.font = '12px ui-sans-serif, system-ui, sans-serif'
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = labelsOutside ? 'left' : 'right'
+    for (const tick of volumeTicks) {
+      const y = totalTankHeight * (1 - tick.percent / 100)
+      ctx.beginPath()
+      ctx.moveTo(rightWall - 10, y)
+      ctx.lineTo(rightWall, y)
+      ctx.stroke()
+      ctx.fillText(tick.label, labelsOutside ? rightWall + 8 : rightWall - 14, y)
+    }
+    ctx.restore()
+  }
+
+  //Dragging the liquid surface sets the level
+  const draggingRef = useRef(false)
+  const levelFromPointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const y = ((event.clientY - rect.top) / rect.height) * canvasDimention.height
+    return Math.max(0, Math.min(100, (1 - y / totalTankHeight) * 100))
+  }
+  const isOverTank = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = ((event.clientX - rect.left) / rect.width) * canvasDimention.width
+    return x >= tankTopLeft.x && x <= tankTopLeft.x + tankDiameter
+  }
+  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!onLevelChange || !isOverTank(event)) return
+    draggingRef.current = true
+    event.currentTarget.setPointerCapture(event.pointerId)
+    onLevelChange(levelFromPointer(event))
+  }
+  const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!onLevelChange) return
+    event.currentTarget.style.cursor = draggingRef.current || isOverTank(event) ? 'ns-resize' : 'default'
+    if (draggingRef.current) onLevelChange(levelFromPointer(event))
+  }
+  const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    draggingRef.current = false
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
   interface HeadCtx {
@@ -215,16 +273,16 @@ const Canvas = ({ state }: { state: State }) => {
     }
   }
 
+  //Fit the drawing to its card: full card width, up to 500 px tall
   useEffect(() => {
     const handleResize = () => {
-      setCanvasDimention({
-        width: containerRef.current?.clientWidth || 500,
-        height: containerRef.current?.clientHeight || 500,
-      })
+      const width = containerRef.current?.clientWidth || 500
+      setCanvasDimention({ width, height: 500 })
     }
+    handleResize()
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
-  })
+  }, [])
 
   const redraw = () => {
     const context = canvasRef.current?.getContext('2d')
@@ -238,7 +296,7 @@ const Canvas = ({ state }: { state: State }) => {
   //Redraw for any input change; level changes are animated by the loop below
   useEffect(() => {
     if (animationFrameRef.current === null) redraw()
-  }, [state, limitingDimension])
+  }, [state, canvasDimention.width, canvasDimention.height, volumeTicks.map(tick => tick.label).join()]) //resizing clears the canvas, so redraw
 
   //Kick the liquid when the level changes
   useEffect(() => {
@@ -312,7 +370,18 @@ const Canvas = ({ state }: { state: State }) => {
 
   return (
     <div className="h-full w-full fill-accent stroke-base-content" ref={containerRef}>
-      <canvas ref={canvasRef} width={canvasDimention.width} height={canvasDimention.height} />
+      <canvas
+        ref={canvasRef}
+        width={canvasDimention.width}
+        height={canvasDimention.height}
+        className="touch-none"
+        role="img"
+        aria-label={`Tank drawing, ${Math.round(state.liquidPercent)}% full`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      />
     </div>
   )
 }

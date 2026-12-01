@@ -4,7 +4,8 @@ import { formatNumber } from '../../utils/units'
 import { NextPage } from 'next'
 import React, { useContext, useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
-import { CalcBody } from '../../components/calculators/calcBody'
+import { CalcBody, CalcFullWidth } from '../../components/calculators/calcBody'
+import { PetriDishes } from '../../components/visuals/PetriDishes'
 import { CalcCard } from '../../components/calculators/calcCard'
 import { PageContainer } from '../../components/calculators/container'
 import { CalcHeader } from '../../components/calculators/header'
@@ -216,7 +217,7 @@ const TipSpeedPage: NextPage = () => {
   return (
     <>
       <Metadata
-        title="Log Reudction Calculator"
+        title="Log Reduction Calculator"
         description="Chemical engineering calculations for process and plant engineers"
         keywords="Agitation, chemical, engineering, home, calculator, unit, conversion, geometry, fluid, dynamics, tank, volume, agitation, scaleup, efficiency, accuracy, process, engineers"
       />
@@ -282,6 +283,14 @@ const TipSpeedPage: NextPage = () => {
             </>
           </CalcCard>
           <EquationCard />
+          <CalcFullWidth>
+            <CalcCard title="Log Reduction">
+              <PetriDishes
+                logReduction={Number(state.logReduction.displayValue.value.replace(/,/g, ''))}
+                initialCount={Number(state.initial.displayValue.value.replace(/,/g, ''))}
+              />
+            </CalcCard>
+          </CalcFullWidth>
           <CalcNotes {...CALC_NOTES.logReduction} />
         </CalcBody>
       </PageContainer>

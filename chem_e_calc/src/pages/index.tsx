@@ -93,12 +93,10 @@ const Home: NextPage = () => {
       <div className="mx-auto w-full max-w-6xl px-4 pb-16">
         <section className="pt-10 md:pt-14">
           <h1 className="font-drawing text-4xl font-semibold leading-tight md:text-5xl">
-            Chemical engineering calculators
+            {/* The E matches the accent E in the logo */}
+            Chem<span className="text-secondary">E</span> Calculations
           </h1>
-          <p className="mt-3 max-w-xl text-base opacity-80">
-            For process and plant engineers. Pick a piece of equipment on the drawing, or find a calculator in the index
-            below.
-          </p>
+          <p className="mt-3 max-w-xl text-base opacity-80">Calculators for chemical, process, and plant engineers</p>
           <div className="-mx-4 mt-8 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
             <PlantDiagram />
           </div>
