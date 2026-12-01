@@ -189,7 +189,7 @@ export const calculate = (state: State): Calculate => {
     }
   } catch (e: any) {
     error = e.message
-    console.log(e)
+    console.error(e)
   }
 
   return {

@@ -97,7 +97,7 @@ export const units = {
     'ft3/h',
     'yd3/s',
     'yd3/min',
-    "yd3/h'",
+    'yd3/h',
   ],
   temperature: ['C', 'F', 'K', 'R'],
   speed: ['m/s', 'km/h', 'mph', 'knot', 'ft/s'],
@@ -211,7 +211,7 @@ export const unitOptions: UnitOptions = {
   temperature: [
     { value: 'C', label: '°C' },
     { value: 'F', label: '°F' },
-    { value: 'K', label: '°K' },
+    { value: 'K', label: 'K' },
     { value: 'R', label: '°R' },
   ],
 
@@ -299,5 +299,6 @@ export const unitTypes = [
   { value: 'density', label: 'Density' },
   { value: 'time', label: 'Time' },
   { value: 'viscosity', label: 'Viscosity' },
-  { value: 'flowCoeffient', label: 'flowCoefficient' },
+  { value: 'flowCoefficient', label: 'Flow Coefficient' },
+  { value: 'airFlow', label: 'Air Flow' },
 ]

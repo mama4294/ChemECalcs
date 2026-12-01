@@ -111,8 +111,6 @@ const Shape = () => {
 
   const calculateAnswerState = (inputArray: State): State => {
     const solveSelection = inputArray.solveSelection
-    console.log(solveSelection)
-    console.log(inputArray)
     if (solveSelection === 'volume') return calcVolume(inputArray)
     if (solveSelection === 'height') return calcHeight(inputArray)
     if (solveSelection === 'diameter') return calcDiameter(inputArray)
@@ -173,7 +171,7 @@ const Shape = () => {
       <Metadata
         title="Cylinder"
         description="Chemical engineering calculations for process and plant engineers"
-        keywords="Cylinder, volume, lenght, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
+        keywords="Cylinder, volume, length, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />

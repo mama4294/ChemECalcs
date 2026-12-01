@@ -43,7 +43,6 @@ const calculateAnswer = (state: State): State => {
   const inputFlowCoefficient = flowCoefficient.calculatedValue.value //Cv
   const inputSpecificGravity = specificGravity.calculatedValue.value //unitless
   const inputFlowrate = volumeFlowRate.calculatedValue.value //m3/s
-  const gravitationalConstant = 9.81 //m/s2
   let validatedState = resetErrorMessages(state)
 
   //Validate inputs
@@ -60,10 +59,10 @@ const calculateAnswer = (state: State): State => {
     }
   }
 
-  if (inputSpecificGravity < 0) {
+  if (inputSpecificGravity <= 0) {
     validatedState = {
       ...validatedState,
-      volumeFlowRate: { ...validatedState.specificGravity, error: 'Flow rate must be positive' },
+      specificGravity: { ...validatedState.specificGravity, error: 'Specific gravity must be positive' },
     }
   }
 
@@ -74,9 +73,13 @@ const calculateAnswer = (state: State): State => {
     }
   }
 
+  //Standard liquid valve sizing equation (ISA/IEC): Q[gpm] = Cv * sqrt(ΔP[psi] / SG)
+  const flowrateGPM = convertUnits({ value: inputFlowrate, fromUnit: 'm3/s', toUnit: 'gal/min' }) //gpm
+  const pressureDropPSI = convertUnits({ value: inputPressureDrop, fromUnit: 'Pa', toUnit: 'psi' }) //psi
+
   switch (state.solveSelection) {
     case 'flowCoefficient':
-      let answer = inputFlowrate / Math.sqrt(inputPressureDrop / gravitationalConstant)
+      let answer = flowrateGPM * Math.sqrt(inputSpecificGravity / pressureDropPSI) //Cv
 
       let updatedAnswer = updatedisplayValue({
         ...flowCoefficient,
@@ -88,7 +91,8 @@ const calculateAnswer = (state: State): State => {
         flowCoefficient: updatedAnswer,
       }
     case 'volumeFlowRate':
-      answer = inputFlowCoefficient * Math.sqrt(inputPressureDrop / gravitationalConstant)
+      const answerGPM = inputFlowCoefficient * Math.sqrt(pressureDropPSI / inputSpecificGravity)
+      answer = convertUnits({ value: answerGPM, fromUnit: 'gal/min', toUnit: 'm3/s' }) //m3/s
 
       updatedAnswer = updatedisplayValue({
         ...volumeFlowRate,
@@ -101,7 +105,8 @@ const calculateAnswer = (state: State): State => {
       }
 
     case 'pressureDrop':
-      answer = (inputFlowrate / inputFlowCoefficient ** 2) * gravitationalConstant
+      const answerPSI = inputSpecificGravity * (flowrateGPM / inputFlowCoefficient) ** 2
+      answer = convertUnits({ value: answerPSI, fromUnit: 'psi', toUnit: 'Pa' }) //Pa
 
       updatedAnswer = updatedisplayValue({
         ...pressureDrop,
@@ -167,17 +172,10 @@ const UnitConversion: NextPage = () => {
       label: 'Specific Gravity',
       placeholder: '0',
       unitType: 'length',
-      displayValue: { value: '1', unit: defaultUnits.length },
-      get calculatedValue() {
-        return {
-          value: convertUnits({
-            value: Number(this.displayValue.value),
-            fromUnit: this.displayValue.unit,
-            toUnit: 'm',
-          }),
-          unit: 'm',
-        }
-      },
+      //Specific gravity is unitless. 'm' is used for both display and calculated units so the shared
+      //unit conversion logic is an identity conversion (it must not follow the user's default length unit).
+      displayValue: { value: '1', unit: 'm' },
+      calculatedValue: { value: 1, unit: 'm' },
       selectiontext: '',
       focusText: 'Enter fluid specific gravity',
       error: '',
@@ -295,7 +293,6 @@ const UnitConversion: NextPage = () => {
   //Solve answer on initial page load
   useEffect(() => {
     const refresh = () => {
-      console.log('Refreshing')
       dispatch({ type: ActionKind.REFRESH })
     }
     refresh()
@@ -410,16 +407,16 @@ const EquationCard = () => {
       <>
         <p>
           This calculator helps select a valve for a flow application. If sized too small, the desired flow rate will
-          not be acchieved. If sized too large, the flow control will be difficult.
+          not be achieved. If sized too large, the flow control will be difficult.
         </p>
         <p>The valve flow coefficient (Cv) is a convenient way to represent flow capacity of a valve</p>
-        <Equation equation={`$$Q = C_v * \\sqrt{\\frac{\\Delta P}{g}}$$`} />
+        <Equation equation={`$$Q = C_v \\sqrt{\\frac{\\Delta P}{SG}}$$`} />
         <p>This equation is only applicable for liquids</p>
         <p className="mt-4 mb-2 text-lg font-medium">Definitions</p>
-        <VariableDefinition equation={`$$Q = $$`} definition="Fluid volumentric flow rate" />
+        <VariableDefinition equation={`$$Q = $$`} definition="Fluid volumetric flow rate (gpm)" />
         <VariableDefinition equation={`$$C_{v} = $$`} definition="Flow coefficient" />
-        <VariableDefinition equation={`$$\\Delta P = $$`} definition="Pressure drop across the valve" />
-        <VariableDefinition equation={`$$g = $$`} definition="Gravitational constant" />
+        <VariableDefinition equation={`$$\\Delta P = $$`} definition="Pressure drop across the valve (psi)" />
+        <VariableDefinition equation={`$$SG = $$`} definition="Specific gravity of the liquid (water = 1)" />
       </>
     </CalcCard>
   )

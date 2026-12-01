@@ -133,7 +133,6 @@ const Box = () => {
   ]
 
   const calculateAnswerState = (inputArray: State): State => {
-    console.log('Calculating Answer')
     const solveSelection = inputArray.solveSelection
     if (solveSelection === 'volume') return calcVolume(inputArray)
     if (solveSelection === 'height') return calcHeight(inputArray)
@@ -218,7 +217,7 @@ const Box = () => {
       <Metadata
         title="Box"
         description="Chemical engineering calculations for process and plant engineers"
-        keywords="box, volume, lenght, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
+        keywords="box, volume, length, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />

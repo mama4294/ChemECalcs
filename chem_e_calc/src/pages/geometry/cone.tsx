@@ -111,8 +111,6 @@ const Box = () => {
 
   const calculateAnswerState = (inputArray: State): State => {
     const solveSelection = inputArray.solveSelection
-    console.log(solveSelection)
-    console.log(inputArray)
     if (solveSelection === 'volume') return calcVolume(inputArray)
     if (solveSelection === 'height') return calcHeight(inputArray)
     if (solveSelection === 'diameter') return calcDiameter(inputArray)
@@ -152,7 +150,7 @@ const Box = () => {
   const calcDiameter = (inputArray: State): State => {
     const height = inputArray.height.calculatedValue.value
     const volume = inputArray.volume.calculatedValue.value
-    const diameter = Math.sqrt((volume * 3) / (height * Math.PI))
+    const diameter = 2 * Math.sqrt((volume * 3) / (height * Math.PI))
 
     const displayValue = convertUnits({ value: diameter, fromUnit: 'm', toUnit: inputArray.diameter.displayValue.unit })
 
@@ -177,7 +175,7 @@ const Box = () => {
       <Metadata
         title="Cone"
         description="Chemical engineering calculations for process and plant engineers"
-        keywords="Cone, volume, lenght, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
+        keywords="Cone, volume, length, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />

@@ -181,7 +181,6 @@ const Tank: NextPage = () => {
         else if (!Number(liquidPercent)) liquidPercent = state.liquidPercent
         return { ...state, liquidPercent: liquidPercent }
       case ActionKind.CHANGE_CONE_ANGLE:
-        console.log(action.payload)
         let { name } = action.payload
         const angle = validateAngle(action.payload.value)
         let unit = state[name as keyof StateData].displayValue.unit
@@ -283,13 +282,13 @@ const Tank: NextPage = () => {
       <Metadata
         title="Tank Volume Calculator"
         description="Chemical engineering calculations for process and plant engineers"
-        keywords="box, volume, lenght, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
+        keywords="box, volume, length, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
         <CalcHeader
           title={'Tank'}
-          text={'Calculate the volume of a tank with flat, conical, ellipsoidal, hemispherical, or torisoidal heads'}
+          text={'Calculate the volume of a tank with flat, conical, ellipsoidal, hemispherical, or torispherical heads'}
         />
         <CalcBody>
           <CalcCard title={'Calculator'}>
@@ -565,7 +564,7 @@ const tankVolumeByLevel = ({
   const diameter = state.diameter.calculatedValue.value
   const bottomConeAngle = state.bottomConeAngle.calculatedValue.value
   const topConeAngle = state.topConeAngle.calculatedValue.value
-  const cylinderHeight = liquidHeight - bottomDishHeight - topDishHeight
+  const cylinderHeight = totalHeight - bottomDishHeight - topDishHeight
   const yBottom = bottomDishHeight
   const yTop = totalHeight - topDishHeight
 
@@ -603,7 +602,7 @@ const tankVolumeByLevel = ({
     if (state.head === 'cone') {
       const coneHeight = heightOfTriangle({ diameter, angle: topConeAngle })
       if (liquidHeight < yTop) return 0 //liquid is below top cone
-      else if (liquidHeight >= topDishHeight)
+      else if (liquidHeight >= totalHeight)
         return volumeOfConeFromHeight({ diameter: diameter, height: coneHeight }) //top cone full
       else {
         //liquid is in top cone

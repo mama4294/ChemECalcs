@@ -86,8 +86,8 @@ const UnitConversion: NextPage = () => {
         const payloadWithCalculatedValue = updateCalculatedValue(action.payload)
         return calculateAnswer({ ...state, [action.payload.name]: payloadWithCalculatedValue })
       case ActionKind.SWAP:
-        const newInput = { ...input, displayValue: output.displayValue, calclatedValue: output.calculatedValue }
-        const newOutput = { ...output, displayValue: input.displayValue, calclatedValue: input.calculatedValue }
+        const newInput = { ...input, displayValue: output.displayValue, calculatedValue: output.calculatedValue }
+        const newOutput = { ...output, displayValue: input.displayValue, calculatedValue: input.calculatedValue }
         return { ...state, input: newInput, output: newOutput }
       case ActionKind.CHANGE_UNIT_TYPE:
         const unitType = action.payload
@@ -105,8 +105,6 @@ const UnitConversion: NextPage = () => {
           displayValue: { value, unit: newUnit.value },
           calculatedValue: { value: Number(value), unit: newUnit.value },
         }
-        console.table({ input, output })
-        console.table({ updatedInput, updatedOutput })
         return { ...state, unitType, input: updatedInput, output: updatedOutput }
       default:
         const neverEver: never = action

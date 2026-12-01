@@ -88,8 +88,6 @@ const Shape = () => {
 
   const calculateAnswerState = (inputArray: State): State => {
     const solveSelection = inputArray.solveSelection
-    console.log(solveSelection)
-    console.log(inputArray)
     if (solveSelection === 'volume') return calcVolume(inputArray)
     if (solveSelection === 'diameter') return calcDiameter(inputArray)
     return state
@@ -133,7 +131,7 @@ const Shape = () => {
       <Metadata
         title="Hemisphere"
         description="Chemical engineering calculations for process and plant engineers"
-        keywords="hemisphere, volume, lenght, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
+        keywords="hemisphere, volume, length, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />

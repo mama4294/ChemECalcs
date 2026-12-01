@@ -8,7 +8,7 @@ export const heightOfTriangle = ({ diameter, angle }: { diameter: number; angle:
 }
 
 export const volumeOfConeFromHeight = ({ diameter, height }: { diameter: number; height: number }) => {
-  return (Math.PI * Math.pow(diameter, 2) * height) / 3
+  return (Math.PI * Math.pow(diameter, 2) * height) / 12 //(1/3)·π·r²·h with r = D/2
 }
 
 export const volumeOfConeFromAngle = ({ diameter, angle }: { diameter: number; angle: number }) => {
@@ -115,7 +115,7 @@ export const calculateASMEVolumebyHeight = (
     let v1 = 0
     if (a <= 0) v1 = 0 //v1 is empty
     else if (a >= a1) v1 = calcV1({ diameter, fd, a: a1 }) //v1 completely filled
-    else v1 = calcV1({ diameter, fd, a: a1 }) //v1 partially filled
+    else v1 = calcV1({ diameter, fd, a }) //v1 partially filled
 
     let v2 = 0
     if (a <= a1) v2 = 0 //v2 is empty

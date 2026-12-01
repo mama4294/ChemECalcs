@@ -187,7 +187,6 @@ const UnitConversion: NextPage = () => {
   }
 
   const { concentration, molarMass, molarity, mass, volume } = state
-  console.table(state)
 
   return (
     <>

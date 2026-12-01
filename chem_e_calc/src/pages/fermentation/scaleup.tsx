@@ -1,5 +1,5 @@
 import { NextPage } from 'next'
-import { useContext, useEffect, useReducer } from 'react'
+import { useContext, useReducer } from 'react'
 import { Breadcrumbs } from '../../components/calculators/breadcrumbs'
 import { CalcBody } from '../../components/calculators/calcBody'
 import { CalcCard } from '../../components/calculators/calcCard'
@@ -198,14 +198,14 @@ const Agitation: NextPage = () => {
         }
       },
       selectiontext: '',
-      focusText: 'Enter the fluid denisty',
+      focusText: 'Enter the fluid density',
       error: '',
     },
     fluidViscosity: {
       name: 'fluidViscosity',
       label: 'Fluid Viscosity',
       placeholder: '0',
-      unitType: 'length',
+      unitType: 'viscosity',
       displayValue: { value: '1', unit: 'cP' },
       calculatedValue: { value: 1, unit: 'cP' },
       selectiontext: '',
@@ -325,8 +325,6 @@ const Agitation: NextPage = () => {
       case ActionKind.CHANGE_VALUE_WITHOUT_UNIT:
         name = action.payload.name
         numericValue = action.payload.value.replace(/[^\d.-]/g, '')
-        console.log('name', name)
-        console.log('numericValue', numericValue)
         unit = state[name as keyof StateWithoutStrings].displayValue.unit
         payload = {
           ...state[name as keyof StateWithoutStrings],
@@ -373,11 +371,6 @@ const Agitation: NextPage = () => {
   }
 
   const [state, dispatch] = useReducer(stateReducer, initialState)
-
-  //Solve answer on initial page load
-  useEffect(() => {
-    console.log(state)
-  }, [state])
 
   const {
     baseDiameter,
@@ -694,7 +687,6 @@ const ResultsTable = ({ state, onChangeSolveSelection, defaultUnits }: ResultsTa
     const baseVolume = calculateVolume(baseDiameter.calculatedValue.value, baseHeight.calculatedValue.value) // m^3
     const scaledVolume = calculateVolume(scaledDiameter.calculatedValue.value, scaledHeight.calculatedValue.value) // m^3
     const baseTipSpeed = (baseRPM.calculatedValue.value / 60) * baseImpellerDiameter.calculatedValue.value * Math.PI // m/s
-    console.log('Base RPM: ', Math.PI)
     const impellerRatio = baseImpellerDiameter.calculatedValue.value / baseDiameter.calculatedValue.value // unitless
     const scaledImpellerDiameter = scaledDiameter.calculatedValue.value * impellerRatio // m
     const baseShaftSpeed = baseRPM.calculatedValue.value //rpm

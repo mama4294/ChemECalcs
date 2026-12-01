@@ -27,7 +27,7 @@ export const solveColebrook = ({ initialGuess, roughness, diameter, reynoldsNumb
   while (Math.abs(ff - fOld) > 0.000001 && i < 100) {
     //100 iterations max
     fOld = ff
-    ff = 1 / Math.pow(-2 * Math.log10(roughness / (3.72 * diameter) + 2.51 / (reynoldsNumber * Math.sqrt(ff))), 2)
+    ff = 1 / Math.pow(-2 * Math.log10(roughness / (3.7 * diameter) + 2.51 / (reynoldsNumber * Math.sqrt(ff))), 2)
     i++
     details.push({ i, ff })
   }

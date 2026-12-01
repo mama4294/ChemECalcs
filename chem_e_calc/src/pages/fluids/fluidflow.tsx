@@ -307,7 +307,6 @@ const UnitConversion: NextPage = () => {
   //Solve answer on initial page load
   useEffect(() => {
     const refresh = () => {
-      console.log('Refreshing')
       dispatch({ type: ActionKind.REFRESH })
     }
     refresh()

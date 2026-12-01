@@ -434,7 +434,7 @@ const ExampleCard = () => {
           exit gas rate.
         </p>
         <div className="mb-6">
-          <Equation equation={`$$OUR = \\frac{\\dot{n} ⋅ C_{in CO_{2}} - \\dot{n}_{out} ⋅ C_{out CO_{2}}}{V_l}$$`} />
+          <Equation equation={`$$OUR = \\frac{\\dot{n} ⋅ C_{in O_{2}} - \\dot{n}_{out} ⋅ C_{out O_{2}}}{V_l}$$`} />
           <Equation
             equation={`$$\\dot{n}_{out} = \\dot{n} ⋅ \\frac{1 - C_{in O_{2}}- C_{in CO_{2}}}{1 - C_{out O_{2}}- C_{out CO_{2}}}$$`}
           />
@@ -444,7 +444,7 @@ const ExampleCard = () => {
           <Equation
             equation={`$$OUR = \\frac{2,677 mmol/hr}{1 L} (21\\% - \\frac{1 - 0\\% - 21\\%}{1 - 18\\% - 2\\%} ⋅ 18\\% )$$`}
           />
-          <Equation equation={`$$OUR = 84.8 mmol/L/hr$$`} />
+          <Equation equation={`$$OUR = 86.3 mmol/L/hr$$`} />
         </div>
         <p>
           <span className="font-bold">Step 3:</span> Calculate carbon dioxide evolution rate
@@ -464,12 +464,12 @@ const ExampleCard = () => {
         </div>
 
         <p>
-          <span className="font-bold">Step 4:</span> Calculate respiratory quotent
+          <span className="font-bold">Step 4:</span> Calculate respiratory quotient
         </p>
         <div className="mb-6">
           <Equation equation={`$$RQ = CER/OUR$$`} />
-          <Equation equation={`$$RQ = \\frac{52.9 mmol/L/hr}{84.8 mmol/L/hr}$$`} />
-          <Equation equation={`$$RQ = 0.62$$`} />
+          <Equation equation={`$$RQ = \\frac{52.9 mmol/L/hr}{86.3 mmol/L/hr}$$`} />
+          <Equation equation={`$$RQ = 0.61$$`} />
         </div>
 
         <p className="mb-2 text-lg font-medium">Definitions</p>
@@ -482,7 +482,7 @@ const ExampleCard = () => {
         <VariableDefinition equation={`$$\\dot{n}_{out} = $$`} definition="Molar air flowrate out" />
         <VariableDefinition equation={`$$OUR = $$`} definition="Oxygen uptake rate" />
         <VariableDefinition equation={`$$CER = $$`} definition="Carbon dioxide evolution rate" />
-        <VariableDefinition equation={`$$OUR = $$`} definition="respiratory quotient" />
+        <VariableDefinition equation={`$$RQ = $$`} definition="Respiratory quotient" />
       </>
     </CalcCard>
   )
@@ -505,9 +505,9 @@ const OURHint = () => (
         <div className="card-body">
           <h2 className="card-title">Oxygen Uptake Rate</h2>
           <p>
-            The <span className="font-bold">OUR</span> is the measurment of the organism&apos;s oxygen consumption.
+            The <span className="font-bold">OUR</span> is the measurement of the organism&apos;s oxygen consumption.
           </p>
-          <Equation equation={`$$OUR = \\frac{\\dot{n} ⋅ C_{in CO_{2}} - \\dot{n}_{out} ⋅ C_{out CO_{2}}}{V_l}$$`} />
+          <Equation equation={`$$OUR = \\frac{\\dot{n} ⋅ C_{in O_{2}} - \\dot{n}_{out} ⋅ C_{out O_{2}}}{V_l}$$`} />
           <p>
             The max <span className="font-bold">OUR</span> is used for the scale-up and design of fermentation vessels.
             A higher <span className="font-bold">OUR</span> requires the fermenter to be designed with a higher target
@@ -559,7 +559,7 @@ const CERHint = () => (
         <div className="card-body">
           <h2 className="card-title">CO2 Evolution Rate</h2>
           <p>
-            The <span className="font-bold">CER</span> is the measurment of the organism&apos;s carbon dioxide
+            The <span className="font-bold">CER</span> is the measurement of the organism&apos;s carbon dioxide
             production.
           </p>
           <Equation equation={`$$CER = \\frac{\\dot{n}_{out}}{V_l} ⋅ (C_{out CO_{2}} - C_{in CO_{2}}) $$`} />

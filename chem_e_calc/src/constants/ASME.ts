@@ -12,6 +12,8 @@ export type TankHeadParameter = {
   }
 }
 
+//CR (crown radius / D) and KR (knuckle radius / D) must equal fd and fk so the head height used for the
+//tank geometry matches the head shape used by the volume equations (head height = a2 * D).
 export const tankHeadParameters: TankHeadParameter = {
   'ASME F&D': {
     fd: 1,
@@ -22,7 +24,7 @@ export const tankHeadParameters: TankHeadParameter = {
     b2: 0.5,
     c: 0.080999,
     CR: 1,
-    KR: 0.1,
+    KR: 0.06,
   },
   'ASME 80/10 F&D': {
     fd: 0.8,
@@ -54,7 +56,7 @@ export const tankHeadParameters: TankHeadParameter = {
     a2: 0.2520032103,
     b2: 0.5,
     c: 0.1337164,
-    CR: 0.9,
+    CR: 0.875,
     KR: 0.17,
   },
   hemisphere: {

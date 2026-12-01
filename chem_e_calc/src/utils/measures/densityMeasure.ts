@@ -22,15 +22,15 @@ const metric: Record<DensityMetricUnits, Unit> = {
   },
   'g/cm3': {
     name: {
-      singular: 'Grams per cubic meter',
-      plural: 'Grams per cubic meter',
+      singular: 'Grams per cubic centimeter',
+      plural: 'Grams per cubic centimeter',
     },
     to_anchor: 1,
   },
   'g/ml': {
     name: {
-      singular: 'Grams per miliLiter',
-      plural: 'Grams per miliLiter',
+      singular: 'Grams per milliliter',
+      plural: 'Grams per milliliter',
     },
     to_anchor: 1,
   },

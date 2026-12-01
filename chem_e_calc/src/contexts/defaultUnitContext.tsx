@@ -45,7 +45,6 @@ function getLocalStorage() {
       return initialValues
     }
     const localdata = window.localStorage.getItem('defaultUnits')
-    console.log('getting local storage', localdata)
     return localdata ? JSON.parse(localdata) : initialValues
   } catch (e) {
     // if error, return initial value

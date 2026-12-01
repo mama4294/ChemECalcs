@@ -132,7 +132,6 @@ const Pyramid = () => {
   ]
 
   const calculateAnswerState = (inputArray: State): State => {
-    console.log('Calculating Answer')
     const solveSelection = inputArray.solveSelection
     if (solveSelection === 'volume') return calcVolume(inputArray)
     if (solveSelection === 'height') return calcHeight(inputArray)
@@ -217,7 +216,7 @@ const Pyramid = () => {
       <Metadata
         title="Pyramid"
         description="Chemical engineering calculations for process and plant engineers"
-        keywords="pyramid, volume, lenght, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
+        keywords="pyramid, volume, length, width, height, calculator, chemical engineering, process engineering, chemical engineering calculations, process engineering calculations"
       />
       <PageContainer>
         <Breadcrumbs paths={paths} />
