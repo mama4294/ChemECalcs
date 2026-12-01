@@ -25,7 +25,7 @@ type State = {
 const OURPage: NextPage = () => {
   const paths = [
     { title: 'Fermentation', href: '/fermentation' },
-    { title: 'Respiration', href: '/agitation/respiration' },
+    { title: 'Respiration', href: '/fermentation/our' },
   ]
   const { defaultUnits } = useContext(DefaultUnitContext) as DefaultUnitContextType
 
@@ -333,8 +333,8 @@ const AnswerCard = ({ state }: { state: State }) => {
     <CalcCard title="Answer">
       <>
         <p>
-          This calculator find the oxygen uptake rate (OUR), carbion dioxide evolution rate (CER), and the repiratory
-          quotent (RQ).
+          This calculator finds the oxygen uptake rate (OUR), carbon dioxide evolution rate (CER), and the respiratory
+          quotient (RQ).
         </p>
 
         <br />
@@ -386,10 +386,10 @@ const AnswerCard = ({ state }: { state: State }) => {
         />
         <InputFieldConstant
           name="RQ"
-          label="Respiratory Quotent"
+          label="Respiratory Quotient"
           placeholder="0"
           selected={true}
-          displayValue={{ value: RQ.toLocaleString(), unit: 'mmoles/L/hr' }}
+          displayValue={{ value: RQ.toLocaleString(), unit: 'unitless' }}
           error=""
           unitType=""
           focusText=""

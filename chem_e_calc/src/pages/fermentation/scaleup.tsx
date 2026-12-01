@@ -39,7 +39,7 @@ type StateWithoutStrings = Omit<State, 'solveSelection' | 'baseImpellerType'>
 const Agitation: NextPage = () => {
   const paths = [
     { title: 'Fermentation', href: '/fermentation' },
-    { title: 'Scaleup', href: '/agitation/scaleup' },
+    { title: 'Scaleup', href: '/fermentation/scaleup' },
   ]
   const { defaultUnits } = useContext(DefaultUnitContext) as DefaultUnitContextType
 

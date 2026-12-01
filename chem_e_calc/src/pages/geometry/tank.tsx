@@ -44,7 +44,7 @@ type ResultsState = {
 
 const Tank: NextPage = () => {
   const paths = [
-    { title: 'Geometery', href: '/geometry' },
+    { title: 'Geometry', href: '/geometry' },
     { title: 'Vessel', href: '/geometry/tank' },
   ]
   const { defaultUnits } = useContext(DefaultUnitContext) as DefaultUnitContextType
