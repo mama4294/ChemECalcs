@@ -1,35 +1,44 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/router'
+import { ALL_CALCULATORS } from '../../constants/navigation'
 
 const Search = () => {
-  const pages = [
-    { id: 0, title: 'Box', href: '/geometry/box', location: 'geometry' },
-    { id: 1, title: 'Cone', href: '/geometry/cone', location: 'geometry' },
-    { id: 2, title: 'Cylinder', href: '/geometry/cylinder', location: 'geometry' },
-    { id: 3, title: 'Hemisphere', href: '/geometry/hemisphere', location: 'geometry' },
-    { id: 4, title: 'Pyramid', href: '/geometry/pyramid', location: 'geometry' },
-    { id: 5, title: 'Sphere', href: '/geometry/sphere', location: 'geometry' },
-    { id: 6, title: 'Unit Conversion', href: '/conversion', location: 'home' },
-    { id: 7, title: 'Fluid Flow', href: '/fluids/fluidflow', location: 'fluid dynamics' },
-    { id: 8, title: 'Scale Up', href: '/fermentation/scaleup', location: 'fermentation' },
-    { id: 9, title: 'Tip Speed', href: '/fermentation/tipspeed', location: 'fermentation' },
-    { id: 10, title: 'Tanks', href: '/geometry/tank', location: 'geometry' },
-    { id: 11, title: 'Pressure Drop', href: '/fluids/pressuredrop', location: 'fluid dynamics' },
-    { id: 12, title: 'Reynolds Number', href: '/fluids/reynoldsnumber', location: 'fluid dynamics' },
-    { id: 13, title: 'Friction Factor', href: '/fluids/frictionfactor', location: 'fluid dynamics' },
-    { id: 14, title: '4-20mA Signals', href: '/controls/mA', location: 'controls' },
-    { id: 15, title: 'Valve Sizing', href: '/fluids/valveSizing', location: 'fluid dynamics' },
-    { id: 16, title: 'Fermentation Respiration', href: '/fermentation/our', location: 'fermentation' },
-    { id: 17, title: 'Biokinetics', href: '/fermentation/biokinetics', location: 'fermentation' },
-  ]
-
+  const pages = ALL_CALCULATORS
   const router = useRouter()
   const [query, setQuery] = useState('')
   const closeModalBtnRef = useRef<HTMLInputElement>(null)
   const queryInput = useRef<HTMLInputElement>(null)
 
-  const filteredPages = query ? pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase())) : pages
+  const filteredPages = query
+    ? pages.filter(page =>
+        `${page.name} ${page.section} ${page.description}`.toLowerCase().includes(query.toLowerCase())
+      )
+    : pages
   const [selectedNum, setSelectedNum] = useState(0)
+  const [isMac, setIsMac] = useState(true)
+
+  //Keep the highlighted result in range as the list narrows
+  useEffect(() => setSelectedNum(0), [query])
+
+  const openSearch = () => {
+    if (closeModalBtnRef.current && !closeModalBtnRef.current.checked) closeModalBtnRef.current.checked = true
+    window.setTimeout(() => queryInput.current?.focus(), 0)
+  }
+
+  //⌘K / Ctrl+K, or "/" when not typing in a field, opens search from anywhere
+  useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform))
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
+      if ((event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !typing)) {
+        event.preventDefault()
+        openSearch()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const changePage = (href: string | undefined) => {
     if (href) {
@@ -57,8 +66,23 @@ const Search = () => {
   return (
     <>
       {/* Button to open modal */}
-      <label htmlFor="search-modal" className="modal-button btn btn-circle">
+      <label
+        htmlFor="search-modal"
+        tabIndex={0}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            openSearch()
+          }
+        }}
+        className="modal-button btn btn-ghost h-10 min-h-0 gap-2 px-2 normal-case md:w-60 md:justify-start md:border md:border-neutral-content/20 md:bg-neutral-focus/60 md:px-3 md:font-normal md:text-neutral-content/70 md:hover:border-neutral-content/40"
+        aria-label="Search calculators"
+      >
         <SearchIcon />
+        <span className="hidden md:inline">Search calculators</span>
+        <kbd className="ml-auto hidden rounded border border-neutral-content/25 px-1.5 text-xs md:inline">
+          {isMac ? '⌘K' : 'Ctrl K'}
+        </kbd>
       </label>
 
       {/* Modal */}
@@ -76,7 +100,7 @@ const Search = () => {
             <input
               type="text"
               ref={queryInput}
-              placeholder="Search..."
+              placeholder="Search calculators"
               className="input w-full border-0 bg-transparent focus:outline-0 focus:ring-0"
               onChange={e => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -95,8 +119,11 @@ const Search = () => {
                     onMouseOver={() => setSelectedNum(index)}
                   >
                     <div className={`group space-x-1 px-4 py-2 ${hovered ? 'bg-primary text-primary-content' : ''}`}>
-                      <span className="font-bold"> {page.title}</span>
-                      <span className="">in {page.location}</span>
+                      <span className="font-bold">{page.name}</span>
+                      <span className="opacity-70">in {page.section.toLowerCase()}</span>
+                      <span className={`block text-xs ${hovered ? 'opacity-90' : 'opacity-60'}`}>
+                        {page.description}
+                      </span>
                     </div>
                   </li>
                 )

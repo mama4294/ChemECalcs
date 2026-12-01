@@ -24,8 +24,14 @@ export const DefaultUnitsForm = () => {
   return (
     <>
       {/* Button to open modal */}
-      <label htmlFor="units-modal" className="modal-button btn btn-circle">
+      <label
+        htmlFor="units-modal"
+        className="modal-button btn btn-ghost h-10 min-h-0 gap-2 px-2 normal-case"
+        aria-label="Default units"
+        title="Default units"
+      >
         <UnitsIcon />
+        <span className="hidden xl:inline">Units</span>
       </label>
 
       {/* Modal */}

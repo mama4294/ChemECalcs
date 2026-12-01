@@ -2,6 +2,7 @@ import type { NextPage } from 'next'
 import Link from 'next/link'
 import { Metadata } from '../components/Layout/Metadata'
 import { PlantDiagram } from '../components/Home/PlantDiagram'
+import { LogoIcon } from '../components/Layout/LogoIcon'
 
 type CalculatorLink = { name: string; href: string; description: string }
 
@@ -56,7 +57,7 @@ const calculatorIndex: { heading: string; calculators: CalculatorLink[] }[] = [
     ],
   },
   {
-    heading: 'Controls and general',
+    heading: 'Controls and tools',
     calculators: [
       { name: '4–20 mA scaling', href: '/controls/mA', description: 'Signal, percent and process value' },
       { name: 'Unit conversion', href: '/conversion', description: 'Including air flow and valve coefficients' },
@@ -92,11 +93,21 @@ const Home: NextPage = () => {
 
       <div className="mx-auto w-full max-w-6xl px-4 pb-16">
         <section className="pt-10 md:pt-14">
-          <h1 className="font-drawing text-4xl font-semibold leading-tight md:text-5xl">
-            {/* The E matches the accent E in the logo */}
-            Chem<span className="text-secondary">E</span> Calculations
-          </h1>
-          <p className="mt-3 max-w-xl text-base opacity-80">Calculators for chemical, process, and plant engineers</p>
+          <div className="flex items-center gap-4 md:gap-5">
+            {/* Logo mark spins once as the page loads */}
+            <div className="h-16 w-16 shrink-0 md:h-20 md:w-20" aria-hidden="true">
+              <LogoIcon height={80} width={80} />
+            </div>
+            <div>
+              <h1 className="font-drawing text-4xl font-semibold leading-tight md:text-5xl">
+                {/* The E matches the accent E in the logo */}
+                Chem<span className="text-secondary">E</span> Calculations
+              </h1>
+              <p className="mt-1 max-w-xl text-base opacity-80">
+                Calculators for chemical, process, and plant engineers
+              </p>
+            </div>
+          </div>
           <div className="-mx-4 mt-8 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
             <PlantDiagram />
           </div>

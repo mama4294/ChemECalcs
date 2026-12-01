@@ -1,7 +1,8 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 export const LogoIcon = ({ height, width }: { height: number; width: number }) => {
   const logoColor = 'hsl(var(--s))'
+  const reduceMotion = useReducedMotion()
 
   return (
     <motion.svg
@@ -15,10 +16,15 @@ export const LogoIcon = ({ height, width }: { height: number; width: number }) =
       xmlSpace="preserve"
       width={width}
       height={height}
-      animate={{
-        scale: [1.2, 1.2, 1, 1],
-        rotate: [0, 45, 180, 180],
-      }}
+      className="h-full w-full"
+      animate={
+        reduceMotion
+          ? undefined
+          : {
+              scale: [1.2, 1.2, 1, 1],
+              rotate: [0, 45, 180, 180],
+            }
+      }
       viewport={{ once: true }}
     >
       <path //Logo

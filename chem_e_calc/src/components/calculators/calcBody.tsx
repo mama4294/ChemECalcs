@@ -10,7 +10,7 @@ export const CalcColumns = ({ inputs, results }: { inputs: React.ReactNode; resu
   return (
     <div className="grid w-full grid-cols-1 items-start gap-8 md:w-[calc(100%_-_2rem)] md:grid-cols-2">
       <div className="flex flex-col gap-8 [&>*]:!w-full">{inputs}</div>
-      <div className="flex flex-col gap-8 md:sticky md:top-4 [&>*]:!w-full">{results}</div>
+      <div className="flex flex-col gap-8 md:sticky md:top-20 [&>*]:!w-full">{results}</div>
     </div>
   )
 }
