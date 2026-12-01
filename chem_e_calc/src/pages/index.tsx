@@ -33,7 +33,18 @@ const Home: NextPage = () => {
             <GridCard name="Controls" description="Controls and instrumentation" link="/controls" />
             <GridCard name="Fermentation" description="Fermenters and bioreactors" link="/fermentation" />
           </div>
-          <BatchSchedulerBanner />
+          <div className="mt-9 grid gap-9 md:grid-cols-2">
+            <ToolBanner
+              title="Bioprocess Designer"
+              description="Design and plan bioprocesses"
+              href="https://bioprocess.chemecalculations.com"
+            />
+            <ToolBanner
+              title="Batch Scheduling Tool"
+              description="Model complex batch processes"
+              href="https://batchscheduler.netlify.app"
+            />
+          </div>
         </div>
       </div>
     </>
@@ -42,11 +53,17 @@ const Home: NextPage = () => {
 
 export default Home
 
-const BatchSchedulerBanner = () => {
+type ToolBannerProps = {
+  title: string
+  description: string
+  href: string
+}
+
+const ToolBanner = ({ title, description, href }: ToolBannerProps) => {
   return (
-    <Link href="https://batchscheduler.netlify.app">
+    <Link href={href}>
       <motion.div
-        className="group relative mt-9 grid cursor-pointer"
+        className="group relative grid h-full cursor-pointer"
         layout
         initial={{ scale: 0.8 }}
         whileInView={{ scale: 1 }}
@@ -57,10 +74,9 @@ const BatchSchedulerBanner = () => {
         <div className="absolute -inset-0.5 rounded-xl bg-secondary opacity-0 blur transition-opacity duration-300 group-hover:opacity-60"></div>
         <div className="relative flex items-center space-x-4 rounded-xl border border-neutral-content/10 bg-neutral px-6 py-2 text-neutral-content transition-colors duration-300 group-hover:border-secondary/60">
           <span className="badge badge-primary">New</span>
-          <div className="">
-            <h3 className=" font-semibold tracking-tight"> Batch Scheduling Tool </h3>
-
-            <span className="text-sm opacity-75">Model complex batch processes</span>
+          <div>
+            <h3 className="font-semibold tracking-tight">{title}</h3>
+            <span className="text-sm opacity-75">{description}</span>
           </div>
         </div>
       </motion.div>

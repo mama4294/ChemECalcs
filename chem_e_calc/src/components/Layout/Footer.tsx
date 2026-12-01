@@ -9,6 +9,7 @@ const calculatorLinks = [
 ]
 
 const externalLinks = [
+  { label: 'Bioprocess Designer', href: 'https://bioprocess.chemecalculations.com' },
   { label: 'Source code on GitHub', href: 'https://github.com/mama4294/ChemECalcs' },
   { label: 'Batch Scheduling Tool', href: 'https://batchscheduler.netlify.app' },
 ]
