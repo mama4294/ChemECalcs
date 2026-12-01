@@ -209,7 +209,7 @@ export const calculate = (state: State): Calculate => {
   }
 }
 
-export const createChartOptions = (details: Details) => {
+export const createChartOptions = (details: Details, textColor: string = baseColor) => {
   const chartOptions: ChartOptions<'scatter'> = {
     responsive: true,
     interaction: {
@@ -221,10 +221,10 @@ export const createChartOptions = (details: Details) => {
         title: {
           display: true,
           text: 'Time (hours)',
-          color: baseColor,
+          color: textColor,
         },
         ticks: {
-          color: baseColor,
+          color: textColor,
         },
         grid: {
           display: false,
@@ -237,10 +237,10 @@ export const createChartOptions = (details: Details) => {
         title: {
           display: true,
           text: 'Concentration (g/L)',
-          color: baseColor,
+          color: textColor,
         },
         ticks: {
-          color: baseColor,
+          color: textColor,
         },
         grid: {
           display: false,
@@ -256,10 +256,10 @@ export const createChartOptions = (details: Details) => {
               title: {
                 display: true,
                 text: 'Volume (L)',
-                color: baseColor,
+                color: textColor,
               },
               ticks: {
-                color: baseColor,
+                color: textColor,
               },
               grid: {
                 display: false,
@@ -273,7 +273,7 @@ export const createChartOptions = (details: Details) => {
       legend: {
         display: true,
         labels: {
-          color: baseColor,
+          color: textColor,
         },
       },
       annotation: {
@@ -282,7 +282,7 @@ export const createChartOptions = (details: Details) => {
             type: 'line',
             xMin: details.batchDuration,
             xMax: details.batchDuration,
-            borderColor: baseColor,
+            borderColor: textColor,
             borderWidth: 1,
             borderDash: [10],
           },
@@ -292,7 +292,7 @@ export const createChartOptions = (details: Details) => {
                   type: 'line',
                   xMin: details.totalDuration,
                   xMax: details.totalDuration,
-                  borderColor: baseColor,
+                  borderColor: textColor,
                   borderWidth: 1,
                   borderDash: [10],
                 },

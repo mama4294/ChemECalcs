@@ -18,7 +18,7 @@ type EquipmentLinkProps = {
 const EquipmentLink = ({ href, label, focusBox, children }: EquipmentLinkProps) => (
   <Link href={href} passHref>
     <a aria-label={label} className="group cursor-pointer outline-none">
-      <g className="text-base-content/70 transition-colors duration-150 group-hover:text-primary group-focus-visible:text-primary">
+      <g className="text-base-content/70 transition-colors duration-150 group-hover:text-secondary group-focus-visible:text-secondary dark:group-hover:text-primary dark:group-focus-visible:text-primary">
         <rect {...focusBox} fill="transparent" stroke="none" />
         <rect
           {...focusBox}
@@ -134,7 +134,7 @@ const Liquid = ({ id, vesselOutline, left, right, restLevel, markerX, surfaceAt 
       <path
         d={`${surface} L${right} 300 L${left} 300 Z`}
         clipPath={`url(#${id})`}
-        className="fill-primary/30"
+        className="fill-secondary/40 dark:fill-primary/30"
         stroke="none"
       />
       <path d={surface} clipPath={`url(#${id})`} strokeWidth={1.25} />
@@ -198,7 +198,7 @@ export const PlantDiagram = () => {
       strokeLinejoin="round"
     >
       {/* Process stream, drawn once on page load (see .stream-draw in globals.css) */}
-      <g className="text-primary" strokeWidth={3} strokeLinecap="butt">
+      <g className="text-secondary dark:text-primary" strokeWidth={3} strokeLinecap="butt">
         <path className="stream-draw" pathLength={1} d="M24 56 H110 V88" />
         <path className="stream-draw [animation-delay:250ms]" pathLength={1} d="M110 262 V280 H232" />
         <path className="stream-draw [animation-delay:500ms]" pathLength={1} d="M250 262 V150 H640" />

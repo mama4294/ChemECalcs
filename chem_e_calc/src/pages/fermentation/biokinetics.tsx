@@ -487,11 +487,10 @@ const AnswerCard = ({ state }: { state: State }) => {
   const [userTimepoints, setTimepoints] = useState(initalUserData)
   const userData = timepointsToArray(userTimepoints)
   const chart = createChart(data, userData, isFeeding)
-  const baseChartOptions = createChartOptions(details)
-
   //Time marker that follows the run scrubber
   const [scrubTime, setScrubTime] = useState(0)
   const themeColors = useThemeColors()
+  const baseChartOptions = createChartOptions(details, themeColors.content)
   const chartOptions = {
     ...baseChartOptions,
     animation: false,

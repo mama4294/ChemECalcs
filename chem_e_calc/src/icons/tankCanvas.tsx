@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react'
 import { calculateHeadHeight, State } from '../pages/geometry/tank'
 import { tankHeadParameters } from '../constants/ASME'
+import { useThemeName } from '../components/visuals/useThemeColors'
 
 type VolumeTick = { percent: number; label: string }
 
@@ -11,6 +12,7 @@ type CanvasProps = {
 }
 
 const Canvas = ({ state, volumeTicks = [], onLevelChange }: CanvasProps) => {
+  const themeName = useThemeName() //re-render (and redraw) in the new colors when the theme changes
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -296,7 +298,7 @@ const Canvas = ({ state, volumeTicks = [], onLevelChange }: CanvasProps) => {
   //Redraw for any input change; level changes are animated by the loop below
   useEffect(() => {
     if (animationFrameRef.current === null) redraw()
-  }, [state, canvasDimention.width, canvasDimention.height, volumeTicks.map(tick => tick.label).join()]) //resizing clears the canvas, so redraw
+  }, [state, canvasDimention.width, canvasDimention.height, volumeTicks.map(tick => tick.label).join(), themeName]) //resizing clears the canvas, so redraw
 
   //Kick the liquid when the level changes
   useEffect(() => {

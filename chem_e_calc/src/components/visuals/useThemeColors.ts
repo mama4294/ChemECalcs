@@ -50,13 +50,28 @@ export const useThemeColors = (): ThemeColors => {
 
   useEffect(() => {
     setColors(readColors())
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const update = () => setColors(readColors())
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
+    return onThemeChange(() => setColors(readColors()))
   }, [])
 
   return colors
+}
+
+/** Calls back whenever the light/dark theme on <html> changes. Returns an unsubscribe function. */
+export const onThemeChange = (callback: () => void) => {
+  const observer = new MutationObserver(callback)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  return () => observer.disconnect()
+}
+
+/** The active theme name; changes trigger a re-render, e.g. to redraw a canvas in the new colors. */
+export const useThemeName = () => {
+  const [theme, setTheme] = useState<string | null>(null)
+  useEffect(() => {
+    const read = () => setTheme(document.documentElement.getAttribute('data-theme'))
+    read()
+    return onThemeChange(read)
+  }, [])
+  return theme
 }
 
 /** True when the user has asked the system to minimise motion. */

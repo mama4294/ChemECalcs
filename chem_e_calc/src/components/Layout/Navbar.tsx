@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import { DefaultUnitsForm } from './DefaultUnitsForm'
+import { ThemeToggle } from './ThemeToggle'
 import Search from './Search'
 import { ChemECalcsLogo } from './LogoFull'
 import { NAV_SECTIONS, NavSection, sectionForPath } from '../../constants/navigation'
@@ -34,6 +35,7 @@ const Navbar = () => {
 
         <div className="ml-auto flex items-center gap-1">
           <Search />
+          <ThemeToggle />
           <DefaultUnitsForm />
         </div>
       </div>
