@@ -73,6 +73,11 @@ const otherTools = [
     description: 'Design and plan bioprocesses',
   },
   {
+    name: 'P&ID Designer',
+    href: 'https://pid.chemecalculations.com',
+    description: 'Draw and check P&IDs in your browser',
+  },
+  {
     name: 'Batch Scheduling Tool',
     href: 'https://batchscheduler.netlify.app',
     description: 'Model complex batch processes',
